@@ -14,7 +14,9 @@ newest backup. It sends a message when something turns bad, a reminder every 6 h
 3. Test the address: `curl -d 'test' 'https://ntfy.sh/<topic>'` must show up on your phone.
 4. Test the check: `docker compose --env-file infra/deploy/.env -f infra/deploy/docker-compose.yml stop worker`, wait 5 minutes: you get «PROBLEM: container worker is not running». Start it again: «RECOVERED».
 
-**b) From outside (free).** Create an account at an uptime service (for example UptimeRobot), add an HTTPS monitor on `https://<domain>/v1/health`
+**b) Automatic restart and the database check.** The monitor restarts an `api`, `web` or `worker` container whose health check keeps failing (`heal.sh`, at most once per 15 minutes each) and tells you in the same message. It also checks `/v1/health/ready`: «the site answers but its database does not» means look at PostgreSQL (`docker compose ... logs --tail 50 postgres`); restarting the api does not help.
+
+**c) From outside (free).** Create an account at an uptime service (for example UptimeRobot), add an HTTPS monitor on `https://<domain>/v1/health`
 every 5 minutes with email/SMS to you and your partner. This one also tells you when the whole server or its network is down.
 
 The API additionally warns Org Admins in the web app (push) about suspicious sign-ins and devices; keep push on for the admin accounts.

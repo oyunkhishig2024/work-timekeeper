@@ -4,6 +4,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from "@nestjs/common";
+import { DatabaseService } from "../database/database.service";
 import { NotificationsService } from "./notifications.service";
 
 const TICK_MS = 15_000;
@@ -15,7 +16,10 @@ export class NotificationTicker implements OnApplicationBootstrap, OnApplication
   private timer: NodeJS.Timeout | null = null;
   private running = false;
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly db: DatabaseService,
+  ) {}
 
   onApplicationBootstrap(): void {
     this.timer = setInterval(() => void this.run(), TICK_MS);
@@ -29,8 +33,11 @@ export class NotificationTicker implements OnApplicationBootstrap, OnApplication
     if (this.running) return;
     this.running = true;
     try {
-      const sent = await this.notifications.dispatchDue();
-      if (sent > 0) this.log.log(`pushed ${sent} notification(s)`);
+      // Only one worker pushes at a time, so a notification is never sent twice by two copies.
+      const outcome = await this.db.tryWithLock("tk:notification-dispatch", () =>
+        this.notifications.dispatchDue(),
+      );
+      if (outcome.ran && outcome.value > 0) this.log.log(`pushed ${outcome.value} notification(s)`);
     } catch (error) {
       this.log.error(
         `notification dispatch failed: ${error instanceof Error ? error.message : String(error)}`,
