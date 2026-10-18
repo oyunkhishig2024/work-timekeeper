@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time: runs monitor.sh every 5 minutes and sets the alert address.
-#   sudo bash infra/deploy/monitor-setup.sh 'https://ntfy.sh/your-secret-topic'
-# The argument is where messages go (Telegram / Slack / Discord / ntfy URL, see docs/operations/monitoring-and-incidents.md).
+#   sudo bash infra/deploy/monitor-setup.sh 'https://ntfy.sh/your-secret-topic' ['https://heartbeat-url-from-the-uptime-service']
+# The first argument is where messages go (Telegram / Slack / Discord / ntfy URL, see docs/operations/monitoring-and-incidents.md).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$(pwd)
@@ -18,6 +18,13 @@ fi
 if [ $# -ge 1 ]; then
   grep -v '^ALERT_WEBHOOK=' "$CONF" >"$CONF.new" || true
   echo "ALERT_WEBHOOK=$1" >>"$CONF.new"
+  chmod 600 "$CONF.new"
+  mv "$CONF.new" "$CONF"
+fi
+# Optional second argument: a heartbeat URL (an outside service alerts when monitor.sh stops pinging it).
+if [ $# -ge 2 ]; then
+  grep -v '^HEARTBEAT_URL=' "$CONF" >"$CONF.new" || true
+  echo "HEARTBEAT_URL=$2" >>"$CONF.new"
   chmod 600 "$CONF.new"
   mv "$CONF.new" "$CONF"
 fi
