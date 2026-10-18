@@ -59,3 +59,8 @@ A sudden jump in "events in 7 days" or in growth is the early sign of a buggy ph
 ## Disk: Docker build cache
 
 Each rebuild leaves several GB of Docker build cache. `infra/deploy/update.sh` removes cache older than 24 hours after every healthy update, a Sunday job removes cache older than 3 days, and the weekly usage summary shows the cache size. If the disk alert fires anyway: `docker system df` shows what is using space, `docker builder prune -f` frees the cache (running containers and data volumes are never touched).
+
+## Container log rotation
+
+Every container in `infra/deploy/docker-compose.yml` keeps at most 3 log files of 10 MB (`x-logging`), so logs cannot fill the
+disk. Changing this setting recreates the containers once (Postgres restarts for a few seconds).
