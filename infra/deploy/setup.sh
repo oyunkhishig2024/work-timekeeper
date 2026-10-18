@@ -29,6 +29,14 @@ if [ ! -f "$ENV_FILE" ]; then
   echo "Wrote $ENV_FILE (keep a private copy: losing DATA_ENCRYPTION_KEY makes stored 2FA secrets unreadable)."
 fi
 
+# The database container archives its write-ahead log with the PUBLIC backup key (docker-compose.yml refuses to start without it),
+# so a fresh server needs the key pair first. backup-setup.sh prints the private key once: save it OFF this server. Its first
+# backup cannot run yet (nothing is started), which is expected.
+if ! grep -q '^BACKUP_AGE_RECIPIENT=' "$ENV_FILE"; then
+  [ -f /etc/timekeeper-backup.env ] || bash infra/deploy/backup-setup.sh || true
+  bash infra/deploy/pitr-setup.sh
+fi
+
 "${COMPOSE[@]}" up -d --build postgres migrate
 bash infra/deploy/app-login.sh >/dev/null
 "${COMPOSE[@]}" up -d --build
