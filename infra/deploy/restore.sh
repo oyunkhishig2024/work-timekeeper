@@ -24,7 +24,10 @@ read -r answer
   -c "DROP DATABASE IF EXISTS timekeeper WITH (FORCE)" -c "CREATE DATABASE timekeeper OWNER timekeeper"
 "${COMPOSE[@]}" exec -T postgres pg_restore -U timekeeper -d timekeeper --no-owner <"$out/db.dump"
 if [ -s "$out/storage.tar" ]; then
-  "${COMPOSE[@]}" run --rm -T --no-deps api sh -c 'tar -C /data/storage -xf -' <"$out/storage.tar" || true
+  # -m: do not set file times (setting them on the folder itself is refused for the app user and printed a harmless error).
+  # A real failure is still reported, but does not stop the restore: the database is already back.
+  "${COMPOSE[@]}" run --rm -T --no-deps api sh -c 'tar -C /data/storage -xmf -' <"$out/storage.tar" ||
+    echo "WARNING: the uploaded files could not be fully restored from storage.tar; check the output above." >&2
 fi
 "${COMPOSE[@]}" up -d
 echo "Restored. (If you also lost the server: the old .env is inside the backup: age -d -i KEY BACKUP | tar -xf - ./env)"
