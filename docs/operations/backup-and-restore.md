@@ -320,6 +320,8 @@ Proven by the rehearsal (restore 3): table dropped, side instance at the earlier
    status page; leave `api` returning errors so phones keep their queue (plan step 4.1).
 2. New VPS (another data center if possible - the standby idea of plan step 4.2) and **a new IP**. If the old IP
    leaked, never reuse it (plan step 4.3).
+   The code is in a **private** repository: the new server needs its own read-only deploy key before it can clone (steps in
+   `infra/deploy/README.md`, "First install"), and the old server's key is deleted in GitHub (Settings, Deploy keys).
 3. Harden: `infra/hostinger/allow-cloudflare-only.sh`, SSH keys only, automatic security updates.
 4. Packages and config from git: nginx (`infra/nginx`), Node/pnpm for API and worker, `cloudflared` (tunnel
    credentials from the password manager), Cloudflare rules (`infra/cloudflare/apply.sh`).

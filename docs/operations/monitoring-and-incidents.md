@@ -27,7 +27,7 @@ The API additionally warns Org Admins in the web app (push) about suspicious sig
 
 ## 2. Incident plan (one page; fill in the names)
 
-**Roles:** Incident lead, backup, lawyer: the names and phone numbers are NOT written here (this repository is public). They are in the owner's password manager (entry «Timekeeper incident contacts») and on a printed card kept with the backup key copies. Hosting support: DigitalOcean ticket.
+**Roles:** Incident lead, backup, lawyer: the names and phone numbers are NOT written here (a repository's history is permanent and can be copied, even a private one). They are in the owner's password manager (entry «Timekeeper incident contacts») and on a printed card kept with the backup key copies. Hosting support: DigitalOcean ticket.
 
 **What counts as an incident:** personal data seen, copied or changed by someone who should not; a lost admin phone or password; a stolen backup key;
 the server taken over; ransomware; a data export sent to the wrong person.
