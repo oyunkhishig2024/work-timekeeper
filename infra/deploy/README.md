@@ -6,11 +6,25 @@ from the internet.
 
 ## First install (on the server, as root)
 
+The repository is **private**, so a new server first needs a read-only deploy key (the live server already has one):
+
 ```bash
-git clone https://github.com/oyunkhishig2024/work-timekeeper.git
+ssh-keygen -t ed25519 -f ~/.ssh/tk_deploy -N "" -C "timekeeper-server"
+cat ~/.ssh/tk_deploy.pub     # copy this one line
+```
+
+In GitHub: the repository, Settings, Deploy keys, Add deploy key; paste the line and leave "Allow write access" unticked.
+Delete the key of a server that no longer exists in the same list. Then:
+
+```bash
+git clone -c core.sshCommand="ssh -i ~/.ssh/tk_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git@github.com:oyunkhishig2024/work-timekeeper.git
 cd work-timekeeper
+git config core.sshCommand "ssh -i ~/.ssh/tk_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 sudo bash infra/deploy/setup.sh
 ```
+
+The second `git config` line makes later `git pull` (and `update.sh`) use the same key. (Only if the repository is ever made
+public again does a plain `git clone https://github.com/oyunkhishig2024/work-timekeeper.git` work.)
 
 - Without `DOMAIN` the address is `<server-ip-with-dashes>.sslip.io` (free, valid HTTPS certificate, good for a pilot).
   With your own domain: point its DNS A record at the server, then `sudo DOMAIN=work.example.mn bash infra/deploy/setup.sh`.
