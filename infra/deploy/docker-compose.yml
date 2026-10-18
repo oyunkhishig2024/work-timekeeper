@@ -23,8 +23,16 @@ x-app: &app
     migrate:
       condition: service_completed_successfully
 
+# Container logs rotate: at most 3 files of 10 MB per container, so they can never fill the disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
+    logging: *default-logging
     # Own image: PostgreSQL 16 + the backup tools (postgres.Dockerfile). Every finished WAL segment is encrypted with the
     # public age key and archived to ${PITR_DIR}; a daily base backup (pitr-setup.sh installs the schedule) makes
     # point-in-time recovery possible. archive_mode needs a restart of this container once.
@@ -72,6 +80,7 @@ services:
       retries: 20
 
   migrate:
+    logging: *default-logging
     <<: *app
     restart: "no"
     env_file: .env
@@ -84,6 +93,7 @@ services:
         condition: service_healthy
 
   api:
+    logging: *default-logging
     <<: *app
     env_file: .env
     environment:
@@ -110,6 +120,7 @@ services:
       start_period: 60s
 
   worker:
+    logging: *default-logging
     <<: *app
     env_file: .env
     environment:
@@ -138,6 +149,7 @@ services:
       start_period: 120s
 
   web:
+    logging: *default-logging
     <<: *app
     working_dir: /app/apps/web
     mem_limit: 640m
@@ -159,6 +171,7 @@ services:
       start_period: 60s
 
   caddy:
+    logging: *default-logging
     image: caddy:2
     restart: unless-stopped
     mem_limit: 192m
