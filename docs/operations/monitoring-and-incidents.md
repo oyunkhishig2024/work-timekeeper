@@ -19,6 +19,8 @@ newest backup. It sends a message when something turns bad, a reminder every 6 h
 **c) From outside (free).** Create an account at an uptime service (for example UptimeRobot), add an HTTPS monitor on `https://<domain>/v1/health`
 every 5 minutes with email/SMS to you and your partner. This one also tells you when the whole server or its network is down.
 
+**d) Is the monitor itself alive? (heartbeat).** In the uptime service add a **Heartbeat** monitor (UptimeRobot: "Heartbeat", every 5 minutes, grace 10 minutes). It gives a URL. On the server: `cd ~/work-timekeeper && git pull && sudo bash infra/deploy/monitor-setup.sh 'https://ntfy.sh/<topic>' '<heartbeat url>'`. Every finished run of `monitor.sh` pings that URL; when the pings stop (cron or the script is dead, the server is down) the service emails you. The URL is kept in `/etc/timekeeper-backup.env` (`HEARTBEAT_URL`). Offline test: `bash infra/deploy/test-monitor-heartbeat.sh`.
+
 The API additionally warns Org Admins in the web app (push) about suspicious sign-ins and devices; keep push on for the admin accounts.
 
 ## 2. Incident plan (one page; fill in the names)

@@ -4,6 +4,7 @@
 # It sends a message to ALERT_WEBHOOK (a Telegram / Slack / Discord / ntfy URL, see docs/operations/monitoring-and-incidents.md)
 # when something turns bad, a reminder every 6 hours while it stays bad, and a message when it recovers.
 # A server that is completely down cannot report itself: also add the free external check described in that document.
+# If HEARTBEAT_URL is set, every finished run pings it; the outside service alerts when the pings stop (this script or cron is dead).
 set -euo pipefail
 
 CONF=${TK_BACKUP_ENV:-/etc/timekeeper-backup.env}
@@ -134,4 +135,9 @@ else
   else
     echo "bad $last_sent" >"$STATE"
   fi
+fi
+
+# Last line on purpose: a run that got this far proves the monitor itself is alive, whether or not it found problems.
+if [ -n "${HEARTBEAT_URL:-}" ]; then
+  curl -fsS -m 15 -o /dev/null "$HEARTBEAT_URL" || true
 fi
