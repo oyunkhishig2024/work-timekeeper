@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline test of the heartbeat ping at the end of monitor.sh (docker, curl and logger are replaced by stubs).
 #   bash infra/deploy/test-monitor-heartbeat.sh
-set -euo pipefail
+set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
