@@ -6,6 +6,8 @@ import {
   type OnApplicationShutdown,
 } from "@nestjs/common";
 import { APP_CONFIG, type AppConfig } from "../common/config";
+import { touchHeartbeat } from "../common/heartbeat";
+import { DatabaseService } from "../database/database.service";
 import { AttendanceService } from "./attendance.service";
 
 const TICK_MS = 60_000;
@@ -24,6 +26,7 @@ export class AttendanceTicker implements OnApplicationBootstrap, OnApplicationSh
 
   constructor(
     private readonly attendance: AttendanceService,
+    private readonly db: DatabaseService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -40,21 +43,26 @@ export class AttendanceTicker implements OnApplicationBootstrap, OnApplicationSh
     if (this.running) return;
     this.running = true;
     try {
-      const changed = await this.attendance.tick();
-      if (changed > 0) this.log.log(`attendance tick: ${changed} status change(s)`);
-      // Once an hour is plenty for a 30-day retention.
-      if (this.ticks++ % 60 === 0) {
-        const erased = await this.attendance.eraseOldCoordinates();
-        if (erased > 0) this.log.log(`erased coordinates of ${erased} event(s)`);
-      }
-      // Retention deletes (PRD 15.3): once a day, and shortly after the worker starts.
-      if (this.ticks % 1440 === 5) {
-        const gone = await this.attendance.purgeExpired({
-          attendance: this.config.ATTENDANCE_RETENTION_DAYS,
-          audit: this.config.AUDIT_RETENTION_DAYS,
-        });
-        this.log.log(`retention: ${JSON.stringify(gone)}`);
-      }
+      await touchHeartbeat();
+      // Only one worker evaluates at a time; another copy that finds the lock taken simply skips this minute.
+      const outcome = await this.db.tryWithLock("tk:attendance-tick", async () => {
+        const changed = await this.attendance.tick();
+        if (changed > 0) this.log.log(`attendance tick: ${changed} status change(s)`);
+        // Once an hour is plenty for a 30-day retention.
+        if (this.ticks++ % 60 === 0) {
+          const erased = await this.attendance.eraseOldCoordinates();
+          if (erased > 0) this.log.log(`erased coordinates of ${erased} event(s)`);
+        }
+        // Retention deletes (PRD 15.3): once a day, and shortly after the worker starts.
+        if (this.ticks % 1440 === 5) {
+          const gone = await this.attendance.purgeExpired({
+            attendance: this.config.ATTENDANCE_RETENTION_DAYS,
+            audit: this.config.AUDIT_RETENTION_DAYS,
+          });
+          this.log.log(`retention: ${JSON.stringify(gone)}`);
+        }
+      });
+      if (!outcome.ran) this.log.debug("attendance tick skipped: another worker holds the lock");
     } catch (error) {
       this.log.error(
         `attendance tick failed: ${error instanceof Error ? error.message : String(error)}`,

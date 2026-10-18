@@ -14,7 +14,9 @@ newest backup. It sends a message when something turns bad, a reminder every 6 h
 3. Test the address: `curl -d 'test' 'https://ntfy.sh/<topic>'` must show up on your phone.
 4. Test the check: `docker compose --env-file infra/deploy/.env -f infra/deploy/docker-compose.yml stop worker`, wait 5 minutes: you get «PROBLEM: container worker is not running». Start it again: «RECOVERED».
 
-**b) From outside (free).** Create an account at an uptime service (for example UptimeRobot), add an HTTPS monitor on `https://<domain>/v1/health`
+**b) Automatic restart and the database check.** The monitor restarts an `api`, `web` or `worker` container whose health check keeps failing (`heal.sh`, at most once per 15 minutes each) and tells you in the same message. It also checks `/v1/health/ready`: «the site answers but its database does not» means look at PostgreSQL (`docker compose ... logs --tail 50 postgres`); restarting the api does not help.
+
+**c) From outside (free).** Create an account at an uptime service (for example UptimeRobot), add an HTTPS monitor on `https://<domain>/v1/health`
 every 5 minutes with email/SMS to you and your partner. This one also tells you when the whole server or its network is down.
 
 The API additionally warns Org Admins in the web app (push) about suspicious sign-ins and devices; keep push on for the admin accounts.
@@ -57,3 +59,8 @@ A sudden jump in "events in 7 days" or in growth is the early sign of a buggy ph
 ## Disk: Docker build cache
 
 Each rebuild leaves several GB of Docker build cache. `infra/deploy/update.sh` removes cache older than 24 hours after every healthy update, a Sunday job removes cache older than 3 days, and the weekly usage summary shows the cache size. If the disk alert fires anyway: `docker system df` shows what is using space, `docker builder prune -f` frees the cache (running containers and data volumes are never touched).
+
+## Container log rotation
+
+Every container in `infra/deploy/docker-compose.yml` keeps at most 3 log files of 10 MB (`x-logging`), so logs cannot fill the
+disk. Changing this setting recreates the containers once (Postgres restarts for a few seconds).

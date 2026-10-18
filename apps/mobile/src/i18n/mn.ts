@@ -1,6 +1,10 @@
 /** Every text the employee sees (Mongolian). Error texts are keyed by the API's stable `code`. */
 export const mn = {
   appName: "Timekeeper Work",
+  crash: {
+    title: "Алдаа гарлаа",
+    body: "Уучлаарай, апп алдаа гаргалаа. Дахин оролдоно уу.",
+  },
   common: {
     continue: "Үргэлжлүүлэх",
     cancel: "Болих",

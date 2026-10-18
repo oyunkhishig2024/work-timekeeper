@@ -50,6 +50,55 @@ export class DatabaseService implements OnModuleDestroy {
     });
   }
 
+  /** Does the database answer? (readiness check). Fails when it does not answer within `timeoutMs`. */
+  async ping(timeoutMs = 2000): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("database did not answer in time")), timeoutMs);
+    });
+    try {
+      await Promise.race([this.pool.query("SELECT 1"), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Runs `fn` only if no other copy of the program holds the named lock (a PostgreSQL advisory lock), so a periodic job never
+   * runs twice at the same moment even when two workers run (a deploy overlap, or a second copy added later). The lock sits on
+   * one connection of its own and is released when `fn` ends; if that connection dies the server releases it by itself.
+   */
+  async tryWithLock<T>(
+    name: string,
+    fn: () => Promise<T>,
+  ): Promise<{ ran: true; value: T } | { ran: false }> {
+    const client = await this.pool.connect();
+    let broken: Error | undefined;
+    const onError = (error: Error): void => {
+      broken = error;
+    };
+    client.on("error", onError);
+    try {
+      const got = await client.query<{ ok: boolean }>(
+        "SELECT pg_try_advisory_lock(hashtextextended($1, 0)) AS ok",
+        [name],
+      );
+      if (!got.rows[0]?.ok) return { ran: false };
+      try {
+        return { ran: true, value: await fn() };
+      } finally {
+        await client
+          .query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [name])
+          .catch((error: Error) => {
+            broken = error; // a connection that cannot unlock is discarded, which releases the lock
+          });
+      }
+    } finally {
+      client.removeListener("error", onError);
+      client.release(broken);
+    }
+  }
+
   /** Resolves an organization code to a tenant id before any tenant context exists (login). */
   async resolveTenant(orgCode: string): Promise<string | null> {
     return this.transaction(async (db) => {

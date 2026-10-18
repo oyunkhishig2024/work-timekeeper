@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { classifyArrival } from "@timekeeper/domain";
 import { HealthController } from "../src/modules/health/health.controller";
+import type { DatabaseService } from "../src/database/database.service";
 import { loadConfig } from "../src/common/config";
 
 describe("HealthController", () => {
   it("reports ok", () => {
-    expect(new HealthController().check().status).toBe("ok");
+    expect(new HealthController({} as DatabaseService).check().status).toBe("ok");
   });
 });
 

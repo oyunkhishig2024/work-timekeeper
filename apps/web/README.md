@@ -162,3 +162,9 @@ Every page (not `/v1`) gets a Content-Security-Policy, `X-Frame-Options: DENY`, 
 Permissions-Policy from `security-headers.ts` (tested in `test/security-headers.test.ts`); `X-Powered-By` is off. HSTS is sent
 by Caddy (`infra/deploy/Caddyfile`). Scripts keep `'unsafe-inline'` because Next.js needs inline scripts to start a page; when
 adding anything that loads from another site (a map, analytics, fonts), add its address to the policy on purpose, never `*`.
+
+## Error pages
+
+`src/app/error.tsx`, `global-error.tsx` and `not-found.tsx` show a friendly Mongolian page (retry button, home link, and the
+error digest as a code that matches the server log). They never show `error.message`. The mobile app has the same idea in
+`apps/mobile/src/ErrorBoundary.tsx`.

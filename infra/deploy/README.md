@@ -68,3 +68,17 @@ Fingerprinted files under `/_next/static` keep Next.js's one-year `immutable` he
 keeps its own no-cache rule, and every web page is sent with `Cache-Control: no-cache` (it is revalidated, a 304 when unchanged). Next.js
 labels its pages `s-maxage=31536000`; a CDN in front would obey that and serve old HTML after a deploy. `/v1` (the API) is never given a
 cache header here. Both Caddyfiles are checked in CI with `caddy validate`.
+
+## Health checks and automatic recovery
+
+- `GET /v1/health` is **liveness** (the api answers; no database). The deploy check in `update.sh` and the external uptime check use it.
+  `GET /v1/health/ready` is **readiness**: the api and its database answer, otherwise `503 DATABASE_UNAVAILABLE`.
+- `docker-compose.yml` has container health checks for `postgres`, `api` (liveness), `web` (the login page) and `worker` (its minute loop
+  touches `/tmp/worker-heartbeat`; the file may be up to 15 minutes old because a tick can run for minutes).
+- Docker itself only labels a container "unhealthy". `monitor.sh` (every 5 minutes) runs `heal.sh` first: an `api`, `web` or `worker` that is
+  unhealthy is restarted, at most once per 15 minutes per container, and the action is reported as an alert. The database and Caddy are never
+  restarted automatically. When the site answers but `/v1/health/ready` does not, the monitor alerts (a restart would not fix a database).
+- The worker's two periodic jobs (the attendance tick every minute, the push dispatch every 15 seconds) take a PostgreSQL advisory lock
+  (`DatabaseService.tryWithLock`), so two workers never run the same job at once (a deploy overlap, or a second copy later).
+- Not done on purpose: several api copies, auto-scaling, read replicas. See the load-balancing review: the first steps would be a bigger
+  droplet, then Redis (`REDIS_URL`) for the shared rate-limit state, shared file storage and a second api copy behind Caddy.
