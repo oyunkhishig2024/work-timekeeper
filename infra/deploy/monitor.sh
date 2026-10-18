@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Health check for the pilot server, run by cron every 5 minutes (see monitor-setup.sh). Checks: the site answers over
-# HTTPS, every container is running, the disk is not nearly full, memory and CPU are not exhausted, and the newest backup is recent.
+# HTTPS and reaches its database, every container is running (one that is unhealthy is restarted, heal.sh), the disk is not nearly full, memory and CPU are not exhausted, and the newest backup is recent.
 # It sends a message to ALERT_WEBHOOK (a Telegram / Slack / Discord / ntfy URL, see docs/operations/monitoring-and-incidents.md)
 # when something turns bad, a reminder every 6 hours while it stays bad, and a message when it recovers.
 # A server that is completely down cannot report itself: also add the free external check described in that document.
@@ -17,8 +17,16 @@ DOMAIN=$(grep '^DOMAIN=' "$REPO_DIR/infra/deploy/.env" | cut -d= -f2)
 
 problems=()
 
+# A container whose health check keeps failing is restarted first (heal.sh); the action is reported below as a problem.
+while IFS= read -r healed; do
+  [ -z "$healed" ] || problems+=("$healed")
+done < <(bash "$(dirname "$0")/heal.sh" 2>/dev/null || true)
+
 if ! curl -fsS -m 15 -o /dev/null "https://$DOMAIN/v1/health"; then
   problems+=("the site https://$DOMAIN does not answer")
+# The program answers; does it also reach its database? (A restart would not fix this, so it is only reported.)
+elif ! curl -fsS -m 15 -o /dev/null "https://$DOMAIN/v1/health/ready"; then
+  problems+=("the site answers but its database does not (https://$DOMAIN/v1/health/ready)")
 fi
 
 for service in postgres api worker web caddy; do

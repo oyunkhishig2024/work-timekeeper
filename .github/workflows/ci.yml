@@ -58,6 +58,7 @@ jobs:
           bash infra/deploy/test-update.sh
           bash infra/deploy/test-offsite.sh
           bash infra/deploy/test-offsite-harden.sh
+          bash infra/deploy/test-heal.sh
       - name: Caddy settings are valid
         run: |
           for f in infra/deploy/Caddyfile infra/deploy/Caddyfile.cloudflare; do
