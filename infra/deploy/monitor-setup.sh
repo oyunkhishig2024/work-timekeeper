@@ -34,6 +34,12 @@ cat >/etc/cron.d/timekeeper-monitor <<CRON
 CRON
 chmod 644 /etc/cron.d/timekeeper-monitor
 
+# Unexpected application errors (ERROR lines of the api and worker logs) are reported to the same alert address.
+cat >/etc/cron.d/timekeeper-error-alert <<CRON
+*/5 * * * * root bash $ROOT/infra/deploy/error-alert.sh >>/var/log/timekeeper-error-alert.log 2>&1
+CRON
+chmod 644 /etc/cron.d/timekeeper-error-alert
+
 # Weekly usage summary (Monday 02:30 UTC = 10:30 in Ulaanbaatar), sent to the same alert address.
 cat >/etc/cron.d/timekeeper-usage <<CRON
 30 2 * * 1 root bash $ROOT/infra/deploy/usage-report.sh >>/var/log/timekeeper-usage.log 2>&1

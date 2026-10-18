@@ -21,6 +21,8 @@ every 5 minutes with email/SMS to you and your partner. This one also tells you 
 
 **d) Is the monitor itself alive? (heartbeat).** In the uptime service add a **Heartbeat** monitor (UptimeRobot: "Heartbeat", every 5 minutes, grace 10 minutes). It gives a URL. On the server: `cd ~/work-timekeeper && git pull && sudo bash infra/deploy/monitor-setup.sh 'https://ntfy.sh/<topic>' '<heartbeat url>'`. Every finished run of `monitor.sh` pings that URL; when the pings stop (cron or the script is dead, the server is down) the service emails you. The URL is kept in `/etc/timekeeper-backup.env` (`HEARTBEAT_URL`). Offline test: `bash infra/deploy/test-monitor-heartbeat.sh`.
 
+**e) Unexpected errors in the application.** `infra/deploy/error-alert.sh` (cron every 5 minutes, installed by `monitor-setup.sh`) counts the `ERROR` lines of the api and worker logs since its last run and sends one message to the same alert address: «ERROR: 3 unexpected error(s) in the application log … Request ids: …». It never includes the error text (it can contain personal data); find the line with `docker compose --env-file infra/deploy/.env -f infra/deploy/docker-compose.yml logs api | grep <request id>`. At most one message every 30 minutes (`ERROR_ALERT_MIN_GAP` seconds); errors in between are added to the next message. Expected refusals (wrong password, validation, 4xx) are not errors and are not counted. Offline test: `bash infra/deploy/test-error-alert.sh`.
+
 The API additionally warns Org Admins in the web app (push) about suspicious sign-ins and devices; keep push on for the admin accounts.
 
 ## 2. Incident plan (one page; fill in the names)
