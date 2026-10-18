@@ -46,6 +46,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: tsup
         update-types: ["version-update:semver-major"]
+      # jose signs and checks the sign-in tokens (security code); jose 6 is a major change (ES modules only). Done on purpose, as its
+      # own task with the auth tests and a real-browser sign-in check, not by a weekly pull request.
+      - dependency-name: jose
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
