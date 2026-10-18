@@ -32,6 +32,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: vitest
         update-types: ["version-update:semver-major"]
+      # eslint 10 can break the lint setup and its plugins; @types/node must match the Node the server runs (22), not a newer one.
+      # Done on purpose, as their own task.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
