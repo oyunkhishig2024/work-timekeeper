@@ -26,6 +26,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-*"
         update-types: ["version-update:semver-major"]
+      # Major updates that rewrite working code or the test setup (zod 4 changes how every input check reports errors, vitest 2 to 5
+      # spans three majors). Done on purpose, as their own task, not by a weekly pull request. Minor and patch updates still arrive.
+      - dependency-name: zod
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vitest
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
