@@ -53,7 +53,7 @@ eas build --platform all --profile production         # store builds (.aab / .ip
 **B. On your computer** — Android Studio (SDK 35+) or Xcode (Mac): `pnpm --filter @timekeeper/mobile android` / `ios` (`expo run:android`).
 
 Before the first real build: the API must be reachable from phones over **HTTPS** (not `localhost`); `app.json` has the package name
-`mn.timekeeper.work`; Google Play needs a developer account (25 USD once), Apple an Apple Developer account. Spike 1 (real phones, background
+`com.tsagchin.work`; Google Play needs a developer account (25 USD once), Apple an Apple Developer account. Spike 1 (real phones, background
 location after 2 h idle and after a reboot) is done with the `preview` build on the target phone models.
 
 ## Structure
@@ -121,4 +121,4 @@ On a pilot test two Xiaomi/Redmi phones never delivered a single system geofence
 
 ## Play Store (pilot: Internal testing)
 
-Package name `mn.timekeeper.work` (cannot change after the first upload). `eas build --platform android --profile production` builds an `.aab` (the `production` profile already points at the pilot server, and `autoIncrement` raises the version code). The first upload of a new app is done by hand in Play Console (Testing → Internal testing → create release → upload the `.aab`); afterwards `eas submit` can upload with a Play service-account key. The developer account is a **personal** one: production access needs a closed test with at least 12 testers opted in for 14 days in a row; Internal testing (up to 100 testers, by Google account e-mail) needs neither. Before production: privacy policy URL, Data safety form, background-location declaration with a short demo video, a real domain instead of sslip.io.
+Package name `com.tsagchin.work` (cannot change after the first upload; it was `mn.timekeeper.work` in the pilot test builds until 2026-10-19 and was changed before anything went to Google Play, to match the domain `tsagchin.com`. A phone with an old test build sees the new build as a different app: install it, then remove the old one. EAS creates a new Android signing key for the new package on the first build). `eas build --platform android --profile production` builds an `.aab` (the `production` profile already points at the pilot server, and `autoIncrement` raises the version code). The first upload of a new app is done by hand in Play Console (Testing → Internal testing → create release → upload the `.aab`); afterwards `eas submit` can upload with a Play service-account key. The developer account is a **personal** one: production access needs a closed test with at least 12 testers opted in for 14 days in a row; Internal testing (up to 100 testers, by Google account e-mail) needs neither. Before production: privacy policy URL, Data safety form, background-location declaration with a short demo video, a real domain instead of sslip.io.
