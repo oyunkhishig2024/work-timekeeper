@@ -4,7 +4,7 @@
 > the signed consent form. Nothing here is a credential: the reviewer's test account is created by the owner and typed into Play Console
 > only, never into this repository. Facts come from `apps/mobile/app.json`, `apps/mobile/README.md` and the privacy policy draft.
 
-Account: **Personal** developer account (identity verified). App name `Timekeeper Work`, package `mn.timekeeper.work`, **Free**.
+Account: **Personal** developer account (identity verified). App name `Timekeeper Work`, package `com.tsagchin.work`, **Free**.
 
 ## 1. App content (Play Console → Policy and programs → App content)
 
