@@ -103,7 +103,7 @@ services:
       TRUST_PROXY: "1"
       POSTGRES_PASSWORD: ""
     mem_limit: 640m
-    command: ["node", "apps/api/dist/main.js"]
+    command: ["node", "--enable-source-maps", "apps/api/dist/main.js"]
     # Liveness only (the program answers). monitor.sh restarts an api that stays unhealthy; a database problem is a separate
     # alert (/v1/health/ready), because restarting the api would not fix it.
     healthcheck:
@@ -132,7 +132,7 @@ services:
       # Background jobs (recompute, retention deletes) may legitimately run longer than a web request.
       DB_STATEMENT_TIMEOUT_MS: "300000"
     mem_limit: 512m
-    command: ["node", "apps/api/dist/worker.js"]
+    command: ["node", "--enable-source-maps", "apps/api/dist/worker.js"]
     # The worker has no web address: its minute loop touches /tmp/worker-heartbeat; a loop that hangs stops touching it. A tick may
     # legitimately run for minutes (the statement timeout above is 5 minutes), so the file may be up to 15 minutes old.
     healthcheck:
