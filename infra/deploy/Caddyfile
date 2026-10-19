@@ -1,5 +1,5 @@
 # Caddy gets and renews the HTTPS certificate by itself. {$DOMAIN} comes from .env.
-{$DOMAIN} {
+{$DOMAIN} {$EXTRA_DOMAIN} {
 	encode zstd gzip
 	# Tell browsers to use HTTPS only (one year). No includeSubDomains/preload: the domain may be shared.
 	header Strict-Transport-Security "max-age=31536000"

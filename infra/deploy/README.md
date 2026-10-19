@@ -32,6 +32,25 @@ public again does a plain `git clone https://github.com/oyunkhishig2024/work-tim
   `DATA_ENCRYPTION_KEY` makes stored 2FA secrets unreadable.
 - It starts everything, creates tenant `310` and prints the command that creates the first Organization Admin.
 
+## Adding a real domain to a running server (without a break)
+
+A running server keeps answering on its old address (for example the sslip.io one, which phones with an older build use) while a new
+name is added next to it. Do the steps in this order; the DNS record must exist **before** step 2, otherwise Caddy cannot get the
+certificate and keeps retrying (and Let's Encrypt refuses after a few failures in an hour).
+
+1. In the DNS of the domain (Cloudflare: the domain, DNS, Records, Add record): type `A`, name `app` (gives `app.example.com`),
+   IPv4 address = the server's address, **proxy off** (grey cloud, "DNS only"). Wait until `https://dnschecker.org` shows the address,
+   or until `nslookup app.example.com` on your computer answers it.
+2. On the server: `echo 'EXTRA_DOMAIN=app.example.com' >> infra/deploy/.env`, then `bash infra/deploy/update.sh` (it recreates Caddy;
+   `update.sh` checks the Caddy settings first, with the second name).
+3. Check: `curl -s https://app.example.com/v1/health` answers `{"status":"ok",...}`, and the old address still does.
+4. Point the phone app at the new name (`apps/mobile/eas.json`, `EXPO_PUBLIC_API_URL`, in the `preview` and `production` profiles) and
+   build. Phones keep working on the old address until they install the new build.
+5. Much later, when no phone uses the old address any more: set `DOMAIN=app.example.com` in `.env`, delete the `EXTRA_DOMAIN` line,
+   and run `bash infra/deploy/update.sh`. (The monitor, `monitor.sh`, and `update.sh` check `DOMAIN`.)
+
+Going back: delete the `EXTRA_DOMAIN` line and run `bash infra/deploy/update.sh`.
+
 ## Update after a code change
 
 ```bash
