@@ -168,3 +168,15 @@ adding anything that loads from another site (a map, analytics, fonts), add its 
 `src/app/error.tsx`, `global-error.tsx` and `not-found.tsx` show a friendly Mongolian page (retry button, home link, and the
 error digest as a code that matches the server log). They never show `error.message`. The mobile app has the same idea in
 `apps/mobile/src/ErrorBoundary.tsx`.
+
+## Public privacy policy (`/privacy`, `/privacy/en`)
+
+Google Play needs a public address for the privacy policy. The pages show `docs/legal/privacy-policy.mn.md` (Mongolian, `/privacy`) and
+`docs/legal/privacy-policy.en.md` (English translation, `/privacy/en`), read when the web app is built, and answer **404** until those
+files exist **and are final**: a text with a «draft» marker (`DRAFT`, `ТӨСӨЛ`, `-draft`) or any `[placeholder]` / `[ ]` checkbox is refused
+(`src/lib/policy.ts`, tested against the real drafts). The drafts `privacy-policy-draft.*.md` are never shown.
+
+To publish after counsel approved the text: copy each draft to `privacy-policy.mn.md` / `privacy-policy.en.md`, fill every `[bracket]`, delete
+the draft banner at the top and the «Before publishing» checklist at the bottom, open a pull request, merge, run `bash infra/deploy/update.sh`
+(the web app is rebuilt) and check `https://<domain>/privacy`. The page has no sign-in and no scripts of its own. The address to give Play
+Console is `https://<domain>/privacy`. Going back: delete the two files (the page answers 404 again after the next update).
