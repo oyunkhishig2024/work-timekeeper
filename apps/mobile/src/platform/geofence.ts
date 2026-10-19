@@ -119,7 +119,7 @@ export const expoGeofence: GeofenceService = {
         pausesUpdatesAutomatically: false,
         showsBackgroundLocationIndicator: false,
         foregroundService: {
-          notificationTitle: "Timekeeper Work",
+          notificationTitle: "Tsagchin",
           notificationBody: "Ирцийн бүртгэл ажиллаж байна",
         },
       });
