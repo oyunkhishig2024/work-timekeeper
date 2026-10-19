@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
-    "expo": "^57.0.29",
+    "expo": "^57.0.30",
     "expo-application": "~57.0.3",
     "expo-camera": "~57.0.6",
     "expo-constants": "~57.0.22",
