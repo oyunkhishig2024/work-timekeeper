@@ -1,10 +1,10 @@
-# Google Play Console answers — Timekeeper Work (DRAFT)
+# Google Play Console answers — Tsagchin (DRAFT)
 
 > **DRAFT for the owner and legal counsel.** Every answer must match the privacy policy (`privacy-policy-draft.*.md`, once approved) and
 > the signed consent form. Nothing here is a credential: the reviewer's test account is created by the owner and typed into Play Console
 > only, never into this repository. Facts come from `apps/mobile/app.json`, `apps/mobile/README.md` and the privacy policy draft.
 
-Account: **Personal** developer account (identity verified). App name `Timekeeper Work`, package `com.tsagchin.work`, **Free**.
+Account: **Personal** developer account (identity verified). App name `Tsagchin`, package `com.tsagchin.work`, **Free**.
 
 ## 1. App content (Play Console → Policy and programs → App content)
 
@@ -90,7 +90,7 @@ the pilot). It runs only while a workplace is on the day's schedule.
 ## 7. Store listing (short, to adjust)
 
 - **Short description (80 characters):** Ажлын байрны ирцийг утсаараа автоматаар бүртгэнэ.
-- **Full description:** Timekeeper Work нь байгууллагын ажилтнуудад зориулсан ирцийн апп. Ажлын байрны бүсэд орох, гарах үед ирцийг автоматаар
+- **Full description:** Tsagchin нь байгууллагын ажилтнуудад зориулсан ирцийн апп. Ажлын байрны бүсэд орох, гарах үед ирцийг автоматаар
   бүртгэж, өөрийн ирцийн түүхийг харуулна. Ашиглахын тулд ажил олгогч танд бүртгэл үүсгэж, гарын үсэгтэй зөвшөөрлийн хуудас авсан байх ёстой.
   Байршил зөвхөн ирэх, гарах үйл явдлыг бүртгэхэд ашиглагдана.
 - Screenshots: the Today screen, History, Phone tab (a test account, no real names).
