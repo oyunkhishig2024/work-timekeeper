@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, Text, View } from "react-native";
 import type { AuthResult, Plan } from "@/lib/api";
 import { ApiError, NetworkError, SessionEndedError } from "@/lib/errors";
+import { unlinkedReason, type UnlinkedReason } from "@/lib/unlinked";
 import { mn } from "@/i18n/mn";
 import { installKey } from "@/platform/device";
 import { expoGeofence, watchingNeedsRetry } from "@/platform/geofence";
@@ -39,6 +40,7 @@ export default function App() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [watching, setWatching] = useState(0);
   const [sync, setSync] = useState<SyncState>("SYNCED");
+  const [unlinkedWhy, setUnlinkedWhy] = useState<UnlinkedReason>("NOT_LINKED");
   const lastPlan = useRef(0);
   const lastWatched = useRef<number | null>(null);
 
@@ -57,8 +59,11 @@ export default function App() {
       } else setStage("register");
     } catch (e) {
       // EMPLOYEE_ONLY: a staff account without an employee record; FORBIDDEN: a role that is not tracked at all (Boss)
-      if (e instanceof ApiError && (e.code === "EMPLOYEE_ONLY" || e.code === "FORBIDDEN"))
+      const why = unlinkedReason(e);
+      if (why) {
+        setUnlinkedWhy(why);
         return setStage("unlinked");
+      }
       if (e instanceof ApiError && e.code === "SETUP_REQUIRED") return setStage("password");
       if (e instanceof SessionEndedError || (e instanceof ApiError && e.status === 401))
         return setStage("login");
@@ -188,7 +193,8 @@ export default function App() {
     case "unlinked":
       body = (
         <Screen>
-          <Title>{mn.errors.EMPLOYEE_ONLY ?? mn.errors.unknown}</Title>
+          <Title>{mn.unlinked[unlinkedWhy].title}</Title>
+          <Muted>{mn.unlinked[unlinkedWhy].body}</Muted>
           <Button label={mn.login.signOut} kind="secondary" onPress={() => void signOut()} />
         </Screen>
       );
