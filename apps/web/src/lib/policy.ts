@@ -120,13 +120,21 @@ export function isPublishable(markdown: string): boolean {
   return !/\[[^\]]*\](?!\()/u.test(markdown);
 }
 
-/** The approved text of `privacy-policy.<lang>.md` in `dir`, or null when it does not exist or is not final. */
-export function loadPolicy(dir: string, lang: "mn" | "en"): Block[] | null {
-  const file = path.join(dir, `privacy-policy.${lang}.md`);
+/** The approved text of `<name>.<lang>.md` in `dir`, or null when it does not exist or is not final. */
+export function loadLegalText(dir: string, name: string, lang: "mn" | "en"): Block[] | null {
+  const file = path.join(dir, `${name}.${lang}.md`);
   if (!existsSync(file)) return null;
   const text = readFileSync(file, "utf8");
   return isPublishable(text) ? parseMarkdown(text) : null;
 }
+
+/** The approved privacy policy (`privacy-policy.<lang>.md`). */
+export const loadPolicy = (dir: string, lang: "mn" | "en"): Block[] | null =>
+  loadLegalText(dir, "privacy-policy", lang);
+
+/** The approved page about asking for data to be deleted (`data-deletion.<lang>.md`), linked from Google Play's Data safety form. */
+export const loadDeletionPage = (dir: string, lang: "mn" | "en"): Block[] | null =>
+  loadLegalText(dir, "data-deletion", lang);
 
 /** docs/legal, next to apps/web (the production image copies the whole repository). */
 export const legalDir = (): string => path.join(process.cwd(), "..", "..", "docs", "legal");
