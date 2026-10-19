@@ -32,6 +32,7 @@ for arg in "$@"; do
 done
 
 DOMAIN=$(grep '^DOMAIN=' "$ENV_FILE" | cut -d= -f2)
+EXTRA_DOMAIN=$(grep '^EXTRA_DOMAIN=' "$ENV_FILE" | cut -d= -f2 || true)
 current=$(git rev-parse HEAD)
 
 if [ "$target" = PREVIOUS ]; then
@@ -81,7 +82,7 @@ caddy_warning=""
 if [ "$wanted" != "$running" ]; then
   # A mistake in the file would make Caddy fail to start and take the site down, so check it first (this runs the same Caddy
   # image, offline). If it is invalid the running Caddy keeps its old, working settings.
-  if docker run --rm -e DOMAIN="$DOMAIN" -v "$PWD/$caddy_file:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+  if docker run --rm -e DOMAIN="$DOMAIN" -e EXTRA_DOMAIN="$EXTRA_DOMAIN" -v "$PWD/$caddy_file:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
     echo "Caddy settings changed: restarting Caddy"
     "${COMPOSE[@]}" restart caddy
   else

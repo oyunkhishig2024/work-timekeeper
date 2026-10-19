@@ -74,6 +74,14 @@ check "invalid new settings: Caddy is NOT restarted" "$(grep -c 'restart caddy' 
 check "and the update still finishes" "$rc" 0
 check "and warns, at the end too" "$(grep -c 'NOT valid' "$t/out")" 2
 check "the settings are checked with the same Caddy image" "$(grep -c 'caddy:2 caddy validate' "$T_LOG")" 1
+echo "EXTRA_DOMAIN=app.example.test" >>"$t/repo/infra/deploy/.env"
+: >"$T_LOG"
+T_CADDY_RUNNING="old settings" update
+check "a second address from .env reaches the settings check" "$(grep -c 'EXTRA_DOMAIN=app.example.test' "$T_LOG")" 1
+sed -i '/^EXTRA_DOMAIN=/d' "$t/repo/infra/deploy/.env"
+: >"$T_LOG"
+T_CADDY_RUNNING="old settings" update
+check "without a second address the settings check still runs" "$(grep -c 'caddy:2 caddy validate' "$T_LOG")" 1
 echo "CADDYFILE=./Caddyfile.cloudflare" >>"$t/repo/infra/deploy/.env"
 echo "cloudflare { headers }" >"$t/repo/infra/deploy/Caddyfile.cloudflare"
 : >"$T_LOG"

@@ -180,6 +180,8 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN}
+      # A second address for the same site (for example the real domain next to the sslip.io one); empty = none
+      EXTRA_DOMAIN: ${EXTRA_DOMAIN:-}
     volumes:
       # CADDYFILE=./Caddyfile.cloudflare in .env when the domain is behind Cloudflare (docs/security/cloudflare-digitalocean-caddy.md)
       - ${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro

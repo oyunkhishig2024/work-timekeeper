@@ -2,7 +2,7 @@
 # only Cloudflare reach ports 80 and 443 (docs/security/cloudflare-digitalocean-caddy.md). Cloudflare puts the visitor's real
 # address in CF-Connecting-IP; here it replaces X-Forwarded-For, which the API reads for rate limiting and bans (TRUST_PROXY=1).
 # If the server were reachable directly, anybody could forge that header, so never use this file without the firewall rule.
-{$DOMAIN} {
+{$DOMAIN} {$EXTRA_DOMAIN} {
 	encode zstd gzip
 	# Tell browsers to use HTTPS only (one year). No includeSubDomains/preload: the domain may be shared.
 	header Strict-Transport-Security "max-age=31536000"
