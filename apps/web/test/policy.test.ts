@@ -2,7 +2,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { isPublishable, loadPolicy, parseInline, parseMarkdown } from "../src/lib/policy";
+import {
+  isPublishable,
+  loadDeletionPage,
+  loadPolicy,
+  parseInline,
+  parseMarkdown,
+} from "../src/lib/policy";
 
 const legal = path.join(__dirname, "..", "..", "..", "docs", "legal");
 const FINAL = `# Нууцлалын бодлого
@@ -67,7 +73,12 @@ describe("what may be published", () => {
   });
 
   it("the drafts in docs/legal are NOT publishable (the page stays a 404 until counsel approves)", () => {
-    for (const name of ["privacy-policy-draft.mn.md", "privacy-policy-draft.en.md"]) {
+    for (const name of [
+      "privacy-policy-draft.mn.md",
+      "privacy-policy-draft.en.md",
+      "data-deletion-draft.mn.md",
+      "data-deletion-draft.en.md",
+    ]) {
       const text = readFileSync(path.join(legal, name), "utf8");
       expect(isPublishable(text), name).toBe(false);
     }
@@ -90,5 +101,19 @@ describe("what may be published", () => {
   it("no approved file exists in the repository yet", () => {
     expect(loadPolicy(legal, "mn")).toBeNull();
     expect(loadPolicy(legal, "en")).toBeNull();
+    expect(loadDeletionPage(legal, "mn")).toBeNull();
+    expect(loadDeletionPage(legal, "en")).toBeNull();
+  });
+
+  it("the deletion page reads its own approved file, not the privacy policy", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "deletion-"));
+    try {
+      writeFileSync(path.join(dir, "privacy-policy.mn.md"), FINAL);
+      expect(loadDeletionPage(dir, "mn")).toBeNull();
+      writeFileSync(path.join(dir, "data-deletion.mn.md"), FINAL);
+      expect(loadDeletionPage(dir, "mn")?.length).toBe(6);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

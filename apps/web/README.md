@@ -180,3 +180,11 @@ To publish after counsel approved the text: copy each draft to `privacy-policy.m
 the draft banner at the top and the «Before publishing» checklist at the bottom, open a pull request, merge, run `bash infra/deploy/update.sh`
 (the web app is rebuilt) and check `https://<domain>/privacy`. The page has no sign-in and no scripts of its own. The address to give Play
 Console is `https://<domain>/privacy`. Going back: delete the two files (the page answers 404 again after the next update).
+
+## Public data deletion page (`/data-deletion`, `/data-deletion/en`)
+
+Google Play's Data safety form asks for a web address that explains how to request deletion of data. It works exactly like the privacy
+policy: the pages show `docs/legal/data-deletion.mn.md` and `docs/legal/data-deletion.en.md` and answer **404** until those files exist
+and are final (same checks as `/privacy`; the `data-deletion-draft.*.md` files are never shown). Publish with the same steps (counsel
+approves, copy the drafts, fill every `[bracket]`, pull request, merge, `bash infra/deploy/update.sh`). The address for Play Console is
+`https://<domain>/data-deletion`.
