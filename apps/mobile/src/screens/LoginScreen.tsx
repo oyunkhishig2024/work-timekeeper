@@ -2,7 +2,9 @@ import { useState } from "react";
 import { ScrollView } from "react-native";
 import type { AuthResult } from "@/lib/api";
 import { ApiError, NetworkError } from "@/lib/errors";
-import { errorText, mn } from "@/i18n/mn";
+import { errorText, mn, waitText } from "@/i18n/mn";
+import { useCountdown } from "@/lib/useCountdown";
+import { retryAfterOf, waitIn } from "@/lib/wait";
 import { api } from "@/platform/runtime";
 import { Button, ErrorText, Field, Muted, Screen, Title } from "./ui";
 
@@ -15,8 +17,19 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: (auth: AuthResult) => 
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The server said when to come back (429 limit, 423 lock): show the time left and keep the button off until then.
+  const [wait, setWait] = useState<{ until: number; code: string | undefined } | null>(null);
+  const secondsLeft = useCountdown(wait?.until ?? null);
+  const waiting = secondsLeft > 0;
+  const shownError = waiting ? waitText(wait?.code, waitIn(secondsLeft)) : error;
 
   const fail = (e: unknown) => {
+    const seconds = retryAfterOf(e);
+    setWait(
+      seconds === null
+        ? null
+        : { until: Date.now() + seconds * 1000, code: e instanceof ApiError ? e.code : undefined },
+    );
     setError(
       e instanceof NetworkError
         ? mn.errors.network
@@ -66,12 +79,12 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: (auth: AuthResult) => 
               autoCorrect={false}
               autoComplete="one-time-code"
             />
-            {error && <ErrorText>{error}</ErrorText>}
+            {shownError && <ErrorText>{shownError}</ErrorText>}
             <Button
               label={mn.common.continue}
               onPress={() => void verify()}
               busy={busy}
-              disabled={code.trim().length < 6}
+              disabled={code.trim().length < 6 || waiting}
             />
           </>
         ) : (
@@ -97,12 +110,12 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: (auth: AuthResult) => 
               secureTextEntry
               autoCapitalize="none"
             />
-            {error && <ErrorText>{error}</ErrorText>}
+            {shownError && <ErrorText>{shownError}</ErrorText>}
             <Button
               label={mn.login.submit}
               onPress={() => void submit()}
               busy={busy}
-              disabled={!orgCode.trim() || !username.trim() || !password}
+              disabled={!orgCode.trim() || !username.trim() || !password || waiting}
             />
           </>
         )}

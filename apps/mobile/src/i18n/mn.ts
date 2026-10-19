@@ -106,6 +106,16 @@ export const mn = {
     empty: "Энэ сард бүртгэл алга",
     monthTitle: (key: string) => `${key.slice(0, 4)} оны ${Number(key.slice(5))}-р сар`,
   },
+  unlinked: {
+    NOT_LINKED: {
+      title: "Ажилтны бүртгэлтэй холбогдоогүй байна",
+      body: "Таны эрх ажилтны бүртгэлтэй холбогдоогүй тул утсаар ирц бүртгэх боломжгүй. Хүний нөөцөд хандана уу.",
+    },
+    WEB_ONLY: {
+      title: "Энэ эрх утсаар ирц бүртгэдэггүй",
+      body: "Таны эрх зөвхөн вэб удирдлагын хэсэгт ажилладаг бөгөөд утсаар ирц бүртгэгдэхгүй. Вэб хуудсаар нэвтэрнэ үү.",
+    },
+  },
   tabs: { today: "Өнөөдөр", history: "Түүх", device: "Утас" },
   errors: {
     network: "Сүлжээнд холбогдож чадсангүй. Дахин оролдоно уу.",
@@ -113,6 +123,9 @@ export const mn = {
     INVALID_CREDENTIALS: "Байгууллагын код, нэвтрэх нэр эсвэл нууц үг буруу байна.",
     ACCOUNT_LOCKED: "Нэвтрэх эрх түр хаагдсан. 15 минутын дараа оролдоно уу.",
     TOO_MANY_REQUESTS: "Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.",
+    RATE_LIMITED: "Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.",
+    IP_TEMPORARILY_BLOCKED: "Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.",
+    DEVICE_RATE_LIMITED: "Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.",
     INVALID_CODE: "Код буруу байна.",
     CONSENT_REQUIRED:
       "Зөвшөөрлийн хуудсанд гарын үсэг зурсан бүртгэл олдсонгүй. Хүний нөөцөд хандана уу.",
@@ -130,6 +143,13 @@ export const mn = {
     ATTESTATION_UNAVAILABLE: "Утасны баталгаажуулалт түр боломжгүй. Дараа оролдоно уу.",
   } as Record<string, string> & { network: string; unknown: string },
 };
+
+/** The text for an error that comes with a wait: «…45 секундийн дараа дахин оролдоно уу». */
+export function waitText(code: string | undefined, whenText: string): string {
+  return code === "ACCOUNT_LOCKED"
+    ? `Нэвтрэх эрх түр хаагдсан. ${whenText} дараа дахин оролдоно уу.`
+    : `Хэт олон оролдлого. ${whenText} дараа дахин оролдоно уу.`;
+}
 
 /** The text for an error code, or a general one. */
 export function errorText(code: string | undefined): string {
