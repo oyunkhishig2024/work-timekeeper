@@ -4,7 +4,15 @@ import { hasRedis, startRedis, type TestRedis } from "../redis-server";
 import type { ResilientStateStore } from "../../src/security/abuse-redis";
 import { AbuseService } from "../../src/security/abuse.service";
 import { IpBlockStore } from "../../src/security/ip-block.store";
-import { bearer, createTenant, createUser, type Harness, signIn, startHarness } from "./harness";
+import {
+  bearer,
+  createTenant,
+  createUser,
+  eventually,
+  type Harness,
+  signIn,
+  startHarness,
+} from "./harness";
 
 /**
  * Two API instances (two Nest applications, one database, one Redis): what one judges, the other enforces.
@@ -98,7 +106,10 @@ describe.skipIf(!hasDb || !hasRedis)("abuse protection with several API instance
     await get(a, ip, "/.env");
     await get(a, ip, "/phpmyadmin/");
     expect(await untilStatus(b, ip, 429)).toBe(429);
-    await new Promise((r) => setTimeout(r, 150)); // the database row is written in the background
+    await eventually(
+      () => a.owner.query("SELECT 1 FROM ip_block WHERE ip = $1::inet", [ip]),
+      (r) => r.rows.length > 0,
+    ); // the database row is written in the background
 
     const store = a.app.get(IpBlockStore);
     expect(await store.lift(ip, "ops", a.clock.now())).toBe(1);

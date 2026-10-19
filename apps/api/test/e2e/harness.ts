@@ -280,3 +280,21 @@ export async function setupWorld(h: Harness, opts: { consent?: boolean; text?: b
   const empTokens = await signIn(h, user);
   return { tenant, hr, admin, hrTokens, adminTokens, employee, user, empTokens };
 }
+
+/**
+ * Reads again until `done` accepts the value (or `timeoutMs` passes), then returns the last value. For rows that the application
+ * writes in the background (a ban, a notification): a fixed sleep fails on a busy CI runner, waiting for the row does not.
+ */
+export async function eventually<T>(
+  read: () => Promise<T>,
+  done: (value: T) => boolean,
+  timeoutMs = 5000,
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  let value = await read();
+  while (!done(value) && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 25));
+    value = await read();
+  }
+  return value;
+}

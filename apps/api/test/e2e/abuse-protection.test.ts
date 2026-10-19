@@ -2,7 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hasDb } from "../db/helpers";
 import { AbuseService } from "../../src/security/abuse.service";
 import { IpBlockStore } from "../../src/security/ip-block.store";
-import { bearer, createTenant, createUser, type Harness, signIn, startHarness } from "./harness";
+import {
+  bearer,
+  createTenant,
+  createUser,
+  eventually,
+  type Harness,
+  signIn,
+  startHarness,
+} from "./harness";
 
 describe.skipIf(!hasDb)("adaptive abuse protection (throttle -> temporary ban)", () => {
   let h: Harness;
@@ -143,7 +151,10 @@ describe.skipIf(!hasDb)("adaptive abuse protection (throttle -> temporary ban)",
     await get(ip, "/.env");
     await get(ip, "/phpmyadmin/");
     expect((await get(ip, "/v1/health")).status).toBe(429);
-    await new Promise((r) => setTimeout(r, 100)); // the row is written in the background
+    await eventually(
+      () => h.owner.query("SELECT 1 FROM ip_block WHERE ip = $1::inet", [ip]),
+      (r) => r.rows.length > 0,
+    ); // the row is written in the background
 
     // a second application instance (restart) picks the ban up from the database
     const second = await startHarness({ trustProxy: "loopback" });
@@ -187,10 +198,10 @@ describe.skipIf(!hasDb)("adaptive abuse protection (throttle -> temporary ban)",
     const refused = await get(ip, "/v1/health");
     expect(refused.status).toBe(429);
     expect(Number(refused.headers["retry-after"])).toBeGreaterThan(3500);
-    await new Promise((r) => setTimeout(r, 100)); // the row is written in the background
-    const rows = await h.owner.query(
-      "SELECT strike FROM ip_block WHERE ip = $1::inet ORDER BY strike",
-      [ip],
+    // the rows are written in the background: wait for both strikes instead of sleeping a fixed time
+    const rows = await eventually(
+      () => h.owner.query("SELECT strike FROM ip_block WHERE ip = $1::inet ORDER BY strike", [ip]),
+      (r) => r.rows.length >= 2,
     );
     expect(rows.rows.map((r) => r.strike)).toEqual([1, 2]);
   });
@@ -199,8 +210,10 @@ describe.skipIf(!hasDb)("adaptive abuse protection (throttle -> temporary ban)",
     const ip = freshIp();
     await get(ip, "/.env");
     await get(ip, "/server-status");
-    await new Promise((r) => setTimeout(r, 100));
-    const history = await h.app.get(IpBlockStore).history(ip, 10);
+    const history = await eventually(
+      () => h.app.get(IpBlockStore).history(ip, 10),
+      (rows) => rows.length > 0,
+    );
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({ ip, strike: 1, liftedAt: null });
   });
