@@ -1,6 +1,6 @@
 /** Every text the employee sees (Mongolian). Error texts are keyed by the API's stable `code`. */
 export const mn = {
-  appName: "Timekeeper Work",
+  appName: "Tsagchin",
   crash: {
     title: "Алдаа гарлаа",
     body: "Уучлаарай, апп алдаа гаргалаа. Дахин оролдоно уу.",
@@ -40,7 +40,7 @@ export const mn = {
     help: "Хүний нөөцөөс авсан QR кодыг уншуулна уу. Зөвшөөрлийн хуудсанд гарын үсэг зурсан байх шаардлагатай.",
     scan: "QR уншуулах",
     scanning: "QR кодыг камерын өмнө барина уу",
-    notOurQr: "Энэ QR код Timekeeper Work-ийнх биш байна.",
+    notOurQr: "Энэ QR код Tsagchin-ийнх биш байна.",
     cameraDenied: "QR уншихад камерын зөвшөөрөл хэрэгтэй.",
     done: "Утас бүртгэгдлээ",
   },
@@ -59,11 +59,10 @@ export const mn = {
     locationServices: "Байршлын үйлчилгээ асаалттай",
     locationServicesHint: "Утасны тохиргооноос GPS-ийг асаана",
     battery: "Батарейны хязгаарлалт унтраах",
-    batteryHint:
-      "Тохиргоо → Апп → Timekeeper Work → Батарей → Хязгаарлалтгүй. Апп унтрахаас сэргийлнэ",
+    batteryHint: "Тохиргоо → Апп → Tsagchin → Батарей → Хязгаарлалтгүй. Апп унтрахаас сэргийлнэ",
     autostart: "Автомат эхлэх (Autostart) асаах",
     autostartHint:
-      "Xiaomi/Redmi утсанд: Тохиргоо → Апп → Зөвшөөрөл → Autostart → Timekeeper Work-ийг асаана. Үгүй бол апп бүртгэх үед гацна",
+      "Xiaomi/Redmi утсанд: Тохиргоо → Апп → Зөвшөөрөл → Autostart → Tsagchin-ийг асаана. Үгүй бол апп бүртгэх үед гацна",
     grant: "Зөвшөөрөх",
     confirm: "Хийсэн",
     openSettings: "Тохиргоо нээх",

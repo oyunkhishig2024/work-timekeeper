@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Timekeeper Work",
+    "name": "Tsagchin",
     "slug": "timekeeper-work",
     "scheme": "tkw",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "mn.timekeeper.work",
+      "bundleIdentifier": "com.tsagchin.work",
       "supportsTablet": false,
       "infoPlist": {
         "UIBackgroundModes": ["location"]
@@ -15,7 +15,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "package": "mn.timekeeper.work",
+      "package": "com.tsagchin.work",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
