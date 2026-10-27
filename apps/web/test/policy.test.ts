@@ -98,8 +98,16 @@ describe("what may be published", () => {
     }
   });
 
-  it("no approved file exists in the repository yet", () => {
-    expect(loadPolicy(legal, "mn")).toBeNull();
+  it("the approved Mongolian policy is publishable and keeps what counsel and the owner approved", () => {
+    expect(loadPolicy(legal, "mn")?.length).toBeGreaterThan(10);
+    const text = readFileSync(path.join(legal, "privacy-policy.mn.md"), "utf8");
+    expect(text).toContain("privacy@tsagchin.com");
+    expect(text).toContain("Сингапур");
+    expect(text).toContain("Хувилбар: privacy-v1, 2026-10-24");
+    expect(text).toContain("сөрөг нөлөө үзүүлэхгүй");
+  });
+
+  it("no English translation or approved deletion page exists in the repository yet", () => {
     expect(loadPolicy(legal, "en")).toBeNull();
     expect(loadDeletionPage(legal, "mn")).toBeNull();
     expect(loadDeletionPage(legal, "en")).toBeNull();
