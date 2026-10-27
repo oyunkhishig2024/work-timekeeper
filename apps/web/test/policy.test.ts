@@ -107,9 +107,18 @@ describe("what may be published", () => {
     expect(text).toContain("сөрөг нөлөө үзүүлэхгүй");
   });
 
-  it("no English translation or approved deletion page exists in the repository yet", () => {
+  it("the approved Mongolian deletion page is publishable, names no personal address and agrees with the policy on backups", () => {
+    expect(loadDeletionPage(legal, "mn")?.length).toBeGreaterThan(8);
+    const page = readFileSync(path.join(legal, "data-deletion.mn.md"), "utf8");
+    expect(page).toContain("privacy@tsagchin.com");
+    expect(page).not.toMatch(/ЧД\d|тоотод|Баянзүрх/);
+    const policy = readFileSync(path.join(legal, "privacy-policy.mn.md"), "utf8");
+    expect(page).toContain("3 сар хүртэл");
+    expect(policy).toContain("3 сар хүртэл");
+  });
+
+  it("no English translation exists in the repository yet", () => {
     expect(loadPolicy(legal, "en")).toBeNull();
-    expect(loadDeletionPage(legal, "mn")).toBeNull();
     expect(loadDeletionPage(legal, "en")).toBeNull();
   });
 
