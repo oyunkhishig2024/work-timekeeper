@@ -10,10 +10,10 @@ import { EmployeeImportService } from "./employee-import.service";
 
 const bool = z.enum(["true", "false"]).transform((v) => v === "true");
 const importQuery = z.object({
-  dryRun: bool.default("true"),
+  dryRun: bool.default(true),
   mode: z.enum(["VALID_ONLY", "ABORT_ON_ERROR"]).default("VALID_ONLY"),
   onDuplicate: z.enum(["SKIP", "CREATE"]).default("SKIP"),
-  createAccounts: bool.default("false"),
+  createAccounts: bool.default(false),
   fileName: z.string().trim().max(200).optional(),
 });
 

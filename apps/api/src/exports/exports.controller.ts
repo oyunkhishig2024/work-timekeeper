@@ -91,7 +91,7 @@ const SCHEMAS: Record<ReportName, z.ZodTypeAny> = {
   "shift-roster": z
     .object({
       format,
-      ...period.innerType().shape,
+      ...period.shape,
       departmentId: id.optional(),
       locationId: id.optional(),
       employeeId: id.optional(),
