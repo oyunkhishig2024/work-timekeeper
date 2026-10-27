@@ -28,6 +28,10 @@ const EmployeeFormDialog = dynamic(() =>
   import("./employee-form").then((m) => m.EmployeeFormDialog),
 );
 
+const OnboardingQrDialog = dynamic(() =>
+  import("./onboarding-qr-dialog").then((m) => m.OnboardingQrDialog),
+);
+
 const STATUSES: StatusFilter[] = ["ACTIVE", "DISABLED", "ARCHIVED", "ALL"];
 
 /** Ажилтнууд (PRD 12): the register of people, search and filters, add one, open one. */
@@ -45,6 +49,7 @@ export function EmployeesScreen({ user }: { user: SessionUser }) {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [sharedQr, setSharedQr] = useState(false);
   const [search, setSearch] = useState(state.q);
 
   useEffect(() => {
@@ -109,6 +114,9 @@ export function EmployeesScreen({ user }: { user: SessionUser }) {
             >
               Excel-ээр оруулах
             </Link>
+            <button type="button" className={secondaryButton} onClick={() => setSharedQr(true)}>
+              Бүртгэлийн нийтийн QR
+            </button>
             <button type="button" className={primaryButton} onClick={() => setAdding(true)}>
               + Ажилтан нэмэх
             </button>
@@ -275,6 +283,8 @@ export function EmployeesScreen({ user }: { user: SessionUser }) {
           </LinkButton>
         </nav>
       )}
+
+      {sharedQr && <OnboardingQrDialog onClose={() => setSharedQr(false)} />}
 
       {adding && (
         <EmployeeFormDialog
