@@ -83,7 +83,7 @@ function safeJson(text: string): unknown {
 export async function download(
   path: string,
   options?: { method?: "POST"; body?: unknown },
-): Promise<{ blob: Blob; fileName: string }> {
+): Promise<{ blob: Blob; fileName: string; headers: Headers }> {
   const send = () => {
     const token = provider?.accessToken() ?? null;
     return fetch(path, {
@@ -108,7 +108,11 @@ export async function download(
   }
   const disposition = res.headers.get("Content-Disposition") ?? "";
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/iu.exec(disposition);
-  return { blob: await res.blob(), fileName: match ? decodeURIComponent(match[1]!) : "export" };
+  return {
+    blob: await res.blob(),
+    fileName: match ? decodeURIComponent(match[1]!) : "export",
+    headers: res.headers,
+  };
 }
 
 /** Sends a file as the raw request body (imports); the API reads .xlsx or CSV from the content, not from the name. */

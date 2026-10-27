@@ -114,6 +114,12 @@ export function EmployeesScreen({ user }: { user: SessionUser }) {
             >
               Excel-ээр оруулах
             </Link>
+            <Link
+              href="/employees/consent"
+              className={`${secondaryButton} inline-flex items-center`}
+            >
+              Зөвшөөрлийн хуудас (олноор)
+            </Link>
             <button type="button" className={secondaryButton} onClick={() => setSharedQr(true)}>
               Бүртгэлийн нийтийн QR
             </button>

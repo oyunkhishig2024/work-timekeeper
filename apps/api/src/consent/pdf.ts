@@ -85,16 +85,16 @@ export async function renderConsentForms(forms: ConsentFormData[]): Promise<Buff
       .stroke();
     doc.moveDown(0.8);
 
-    doc.font("regular").fontSize(10.5).fillColor("black");
+    doc.font("regular").fontSize(10).fillColor("black");
     for (const paragraph of form.paragraphs) {
       doc.text(paragraph, { width, align: "left", lineGap: 2 });
       doc.moveDown(0.5);
     }
 
-    doc.moveDown(1.2);
-    doc.fontSize(10.5);
+    doc.moveDown(1);
+    doc.fontSize(10);
     doc.text(`Ажилтны гарын үсэг: ${LINE}   Огноо: ${LINE}`, { width });
-    doc.moveDown(1.2);
+    doc.moveDown(1);
     doc.text(`Хүлээн авсан Хүний нөөцийн ажилтан: ${LINE}`, { width });
     doc.moveDown(0.8);
     doc.text(`Гарын үсэг: ${LINE}   Огноо: ${LINE}`, { width });
