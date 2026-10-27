@@ -195,7 +195,7 @@ const correctionQuery = z.object({
   actorId: id.optional(),
   reasonCode: z.enum(CORRECTION_REASONS).optional(),
   locationId: id.optional(),
-  includeRevoked: bool.default("false"),
+  includeRevoked: bool.default(false),
   limit: z.coerce.number().int().min(1).max(500).default(100),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
 });

@@ -217,9 +217,9 @@ const holidayQuery = z.object({
 });
 const deleteHolidayQuery = z.object({ confirmRecompute: bool.optional() });
 const importQuery = z.object({
-  dryRun: bool.default("true"),
+  dryRun: bool.default(true),
   mode: z.enum(["VALID_ONLY", "ABORT_ON_ERROR"]).default("VALID_ONLY"),
-  confirmRecompute: bool.default("false"),
+  confirmRecompute: bool.default(false),
   fileName: z.string().trim().max(200).optional(),
 });
 const copyYear = z
