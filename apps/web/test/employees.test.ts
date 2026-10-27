@@ -7,6 +7,7 @@ import {
   employeesHref,
   formFrom,
   listQuery,
+  onboardingQrBody,
   parseListState,
   patchBody,
   type EmployeeDetail,
@@ -121,5 +122,24 @@ describe("list URL and query", () => {
     ).toBe(
       `status=ACTIVE&limit=50&offset=100&sort=employeeNo&q=%D0%91%D0%B0%D1%82&locationId=${id}`,
     );
+  });
+});
+
+describe("onboardingQrBody", () => {
+  it("builds the request the API accepts", () => {
+    expect(onboardingQrBody("720", "50", "  Demo  ")).toEqual({
+      body: { expiresInHours: 720, maxUses: 50, label: "Demo" },
+    });
+    expect(onboardingQrBody("72", "1", "")).toEqual({ body: { expiresInHours: 72, maxUses: 1 } });
+  });
+
+  it("refuses values outside the API limits", () => {
+    for (const hours of ["0", "721", "1.5", "", "abc"]) {
+      expect(onboardingQrBody(hours, "5", "")).toHaveProperty("error");
+    }
+    for (const uses of ["0", "5001", "2.5", ""]) {
+      expect(onboardingQrBody("24", uses, "")).toHaveProperty("error");
+    }
+    expect(onboardingQrBody("24", "5", "x".repeat(121))).toHaveProperty("error");
   });
 });

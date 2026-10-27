@@ -79,6 +79,33 @@ export interface ReplacementQr {
   expiresAt: string;
 }
 
+export interface OnboardingQr {
+  id: string;
+  token: string;
+  qrPayload: string;
+  expiresAt: string;
+  maxUses: number | null;
+}
+
+/** The shared registration QR (PRD 5): lifetime 1 to 720 hours, 1 to 5000 uses, an optional label (the API limits). */
+export function onboardingQrBody(
+  hours: string,
+  uses: string,
+  label: string,
+): { body: { expiresInHours: number; maxUses: number; label?: string } } | { error: string } {
+  const h = Number(hours);
+  const u = Number(uses);
+  if (!Number.isInteger(h) || h < 1 || h > 720) {
+    return { error: "Хүчинтэй хугацаа 1-ээс 720 цагийн хооронд байна." };
+  }
+  if (!Number.isInteger(u) || u < 1 || u > 5000) {
+    return { error: "Ашиглах тоо 1-ээс 5000-ын хооронд байна." };
+  }
+  const name = label.trim();
+  if (name.length > 120) return { error: "Нэр 120 тэмдэгтээс хэтрэхгүй." };
+  return { body: { expiresInHours: h, maxUses: u, ...(name ? { label: name } : {}) } };
+}
+
 export const STATUS_LABEL: Record<StatusFilter, string> = {
   ACTIVE: "Идэвхтэй",
   DISABLED: "Идэвхгүй",
