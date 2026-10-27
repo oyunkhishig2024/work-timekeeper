@@ -462,7 +462,10 @@ export class ConsentService {
       }
       const rows = await tx.query(
         `SELECT e.id AS "employeeId", e.employee_no AS "employeeNo", e.full_name AS "fullName",
-                d.name AS department, l.name AS location, s.status, s.signed_text_version AS "signedTextVersion"
+                d.name AS department, l.name AS location, s.status, s.signed_text_version AS "signedTextVersion",
+                (SELECT r.form_code FROM consent_record r
+                  WHERE r.tenant_id = e.tenant_id AND r.employee_id = e.id AND r.status = 'PRINTED'
+                  ORDER BY r.created_at DESC LIMIT 1) AS "pendingFormCode"
            FROM employee_consent_status s
            JOIN employee e ON e.tenant_id = s.tenant_id AND e.id = s.employee_id
            JOIN department d ON d.tenant_id = e.tenant_id AND d.id = e.department_id

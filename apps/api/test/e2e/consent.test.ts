@@ -443,6 +443,15 @@ describe.skipIf(!hasDb)("consent (PRD 15.4)", () => {
         WITHDRAWN: 0,
       });
       expect(res.body.employees).toHaveLength(3);
+      // The form waiting for a signature is named, so HR can record many signatures from one list.
+      const byId = new Map(
+        res.body.employees.map((e: { employeeId: string; pendingFormCode: string | null }) => [
+          e.employeeId,
+          e.pendingFormCode,
+        ]),
+      );
+      expect(byId.get(e2.id)).toBe((await records(e2.id))[0].form_code);
+      expect(byId.get(w.employee.id)).toBeNull();
 
       const signedOnly = await h
         .http()
