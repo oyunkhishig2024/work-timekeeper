@@ -5,7 +5,7 @@ import { actionErrorText } from "@/components/api-error";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, download } from "@/lib/api";
 import { fetchOrganization, type Organization } from "@/lib/attendance";
 import { fetchDepartments, fetchLocations, type Option } from "@/lib/daily";
 import {
@@ -17,6 +17,7 @@ import {
   fetchEmployee,
   fetchHistory,
   fetchTitles,
+  formAwaitingSignature,
   formFrom,
   patchBody,
   STATUS_LABEL,
@@ -31,6 +32,9 @@ import { Card, History } from "./detail-parts";
 import dynamic from "next/dynamic";
 
 const ReplacementQrDialog = dynamic(() => import("./qr-dialog").then((m) => m.ReplacementQrDialog));
+const ConsentSignedDialog = dynamic(() =>
+  import("./consent-signed-dialog").then((m) => m.ConsentSignedDialog),
+);
 const TitleDialog = dynamic(() => import("./title-dialog").then((m) => m.TitleDialog));
 const DisableDialog = dynamic(() => import("./lifecycle-dialogs").then((m) => m.DisableDialog));
 const ReactivateDialog = dynamic(() =>
@@ -58,7 +62,16 @@ export function EmployeeDetailScreen({ user }: { user: SessionUser }) {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [dialog, setDialog] = useState<
-    "edit" | "rank" | "position" | "disable" | "reactivate" | "qr" | "device" | "password" | null
+    | "edit"
+    | "rank"
+    | "position"
+    | "disable"
+    | "reactivate"
+    | "qr"
+    | "device"
+    | "password"
+    | "consent"
+    | null
   >(null);
   const [password, setPassword] = useState<{ username: string; temporaryPassword: string } | null>(
     null,
@@ -96,6 +109,27 @@ export function EmployeeDetailScreen({ user }: { user: SessionUser }) {
       fetchTitles("position").then(setPositionSuggestions, () => undefined);
     }
   }, [load, canEdit]);
+
+  /** Prints this employee's consent form (PDF, one page). Reprinting an unsigned form keeps its code. */
+  async function printConsent() {
+    setError(null);
+    try {
+      const { blob } = await download("/v1/consent/print", {
+        method: "POST",
+        body: { employeeIds: [id] },
+      });
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement("a"), {
+        href: url,
+        download: `consent-${employee?.employeeNo ?? "form"}.pdf`,
+      }).click();
+      URL.revokeObjectURL(url);
+      await load();
+      setMessage("Зөвшөөрлийн хуудсыг татлаа. Хэвлэж, ажилтнаар гарын үсэг зуруулна уу.");
+    } catch (e) {
+      setError(actionErrorText(e));
+    }
+  }
 
   // Reload first, then close: the page behind the dialog already shows the change when it disappears.
   const done = async (text: string) => {
@@ -359,6 +393,22 @@ export function EmployeeDetailScreen({ user }: { user: SessionUser }) {
               ) : (
                 <p className="text-slate-600">Мэдээлэл алга.</p>
               )}
+              {canEdit && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" className={smallButton} onClick={() => void printConsent()}>
+                    Хуудас хэвлэх (PDF)
+                  </button>
+                  {formAwaitingSignature(consent) && (
+                    <button
+                      type="button"
+                      className={smallButton}
+                      onClick={() => setDialog("consent")}
+                    >
+                      Гарын үсэг авсан
+                    </button>
+                  )}
+                </div>
+              )}
             </Card>
 
             <Card title="Ажилтны төлөв">
@@ -419,6 +469,14 @@ export function EmployeeDetailScreen({ user }: { user: SessionUser }) {
             await api(`/v1/employees/${id}`, { method: "PATCH", body });
             await done("Хадгаллаа.");
           }}
+        />
+      )}
+      {org && dialog === "consent" && formAwaitingSignature(consent) && (
+        <ConsentSignedDialog
+          formCode={formAwaitingSignature(consent)!}
+          today={org.today}
+          onClose={() => setDialog(null)}
+          onSaved={() => done("Зөвшөөрлийг хүлээн авлаа.")}
         />
       )}
       {org && (dialog === "rank" || dialog === "position") && (

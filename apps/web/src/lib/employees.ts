@@ -63,6 +63,11 @@ export interface ConsentInfo {
   }>;
 }
 
+/** The form waiting for a signature: the newest printed record that is not signed yet (records come newest first). */
+export function formAwaitingSignature(consent: ConsentInfo | null): string | null {
+  return consent?.records.find((r) => r.status === "PRINTED")?.formCode ?? null;
+}
+
 export interface HistoryRow {
   id: string;
   rank?: string;
