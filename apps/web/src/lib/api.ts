@@ -80,11 +80,19 @@ function safeJson(text: string): unknown {
 }
 
 /** Downloads a file the API generates (exports). The token goes in the header, so a plain link cannot be used. */
-export async function download(path: string): Promise<{ blob: Blob; fileName: string }> {
+export async function download(
+  path: string,
+  options?: { method?: "POST"; body?: unknown },
+): Promise<{ blob: Blob; fileName: string }> {
   const send = () => {
     const token = provider?.accessToken() ?? null;
     return fetch(path, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      method: options?.method ?? "GET",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options?.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      },
+      ...(options?.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       cache: "no-store",
     });
   };

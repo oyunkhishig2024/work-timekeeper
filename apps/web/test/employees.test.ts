@@ -5,6 +5,7 @@ import {
   employeeFormIssue,
   employeeFormProblem,
   employeesHref,
+  formAwaitingSignature,
   formFrom,
   listQuery,
   onboardingQrBody,
@@ -141,5 +142,35 @@ describe("onboardingQrBody", () => {
       expect(onboardingQrBody("24", uses, "")).toHaveProperty("error");
     }
     expect(onboardingQrBody("24", "5", "x".repeat(121))).toHaveProperty("error");
+  });
+});
+
+describe("formAwaitingSignature", () => {
+  const record = (formCode: string, status: string) => ({
+    id: formCode,
+    formCode,
+    status,
+    signedOn: null,
+    withdrawnOn: null,
+  });
+  it("returns the newest printed form that is not signed yet", () => {
+    const consent = {
+      status: "PRINTED" as const,
+      reconsentRequired: false,
+      activeTextVersion: "consent-v3",
+      records: [record("B-2", "PRINTED"), record("A-1", "SUPERSEDED")],
+    };
+    expect(formAwaitingSignature(consent)).toBe("B-2");
+  });
+  it("returns null when nothing waits for a signature", () => {
+    expect(formAwaitingSignature(null)).toBeNull();
+    expect(
+      formAwaitingSignature({
+        status: "SIGNED",
+        reconsentRequired: false,
+        activeTextVersion: "consent-v3",
+        records: [record("A-1", "SIGNED")],
+      }),
+    ).toBeNull();
   });
 });
