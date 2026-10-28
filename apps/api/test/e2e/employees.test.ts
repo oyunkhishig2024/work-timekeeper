@@ -468,7 +468,7 @@ describe.skipIf(!hasDb)("employees (PRD 12)", () => {
       const e = await w.create("E-1", "Бадам Гэндэн");
       const created = await post(w.hr, `/v1/employees/${e.id}/account`, { username: "badam" });
       expect(created.status).toBe(201);
-      expect(created.body.temporaryPassword).toHaveLength(16);
+      expect(created.body.temporaryPassword).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}$/u);
 
       const login = await h.http().post("/v1/auth/login").send({
         orgCode: w.tenant.code,
@@ -677,7 +677,7 @@ describe.skipIf(!hasDb)("employees (PRD 12)", () => {
         startDate: today(),
         deviceRegistrationRequired: true,
       });
-      expect(res.body.temporaryPassword).toHaveLength(16);
+      expect(res.body.temporaryPassword).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}$/u);
 
       const detail = (await get(w.hr, `/v1/employees/${e.id}`)).body;
       expect(detail).toMatchObject({
