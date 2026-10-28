@@ -488,7 +488,7 @@ export class EmployeesService {
     input: { departmentId: string; primaryLocationId: string; startDate?: string },
     meta: RequestMeta,
   ) {
-    const temporaryPassword = this.passwords.generateTemporary();
+    const temporaryPassword = this.passwords.generateReadable();
     const passwordHash = await this.passwords.hash(temporaryPassword);
     return this.db.withTenant(auth.tenantId, async (tx) => {
       const scope = await this.scopes.forUser(tx, auth);
@@ -689,7 +689,7 @@ export class EmployeesService {
     input: { username?: string },
     meta: RequestMeta,
   ) {
-    const temporaryPassword = this.passwords.generateTemporary();
+    const temporaryPassword = this.passwords.generateReadable();
     const passwordHash = await this.passwords.hash(temporaryPassword);
     return this.db.withTenant(auth.tenantId, async (tx) => {
       const scope = await this.scopes.forUser(tx, auth);
@@ -720,8 +720,9 @@ export class EmployeesService {
       const employee = await this.loadVisible(tx, scope, id);
       if (employee.status !== "ACTIVE")
         throw new ApiError(409, "EMPLOYEE_NOT_ACTIVE", "The employee is not active.");
-      // The login name defaults to the 16-digit employee code (not secret); the password is always a random one-time one.
-      const username = input.username ?? (employee.employeeNo as string);
+      // The login name defaults to a short 6-digit number that is unique in the organization (not secret); the employee code stays
+      // the record number. The password is always a random one-time one.
+      const username = input.username ?? (await this.generateLoginName(tx));
       const existing = await tx.query("SELECT 1 FROM user_account WHERE employee_id = $1", [id]);
       if ((existing.rowCount ?? 0) > 0)
         throw new ApiError(409, "ACCOUNT_EXISTS", "The employee already has a login account.");
@@ -770,6 +771,25 @@ export class EmployeesService {
       503,
       "EMPLOYEE_NO_UNAVAILABLE",
       "Could not allocate an employee code; try again.",
+    );
+  }
+
+  /**
+   * A 6-digit login name (100000 to 999999), random so that names do not run in sequence, unique in the tenant (a collision is
+   * re-rolled). It is easy to say and type, and it is not a secret: the one-time password is.
+   */
+  private async generateLoginName(tx: Db): Promise<string> {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const candidate = String(randomInt(100_000, 1_000_000));
+      const taken = await tx.query("SELECT 1 FROM user_account WHERE lower(username) = $1", [
+        candidate,
+      ]);
+      if (taken.rowCount === 0) return candidate;
+    }
+    throw new ApiError(
+      503,
+      "LOGIN_NAME_UNAVAILABLE",
+      "Could not allocate a login name; try again.",
     );
   }
 

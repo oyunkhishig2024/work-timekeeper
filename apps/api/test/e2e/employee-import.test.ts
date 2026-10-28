@@ -300,7 +300,11 @@ describe.skipIf(!hasDb)("employee import from Excel / CSV (PRD 12.3)", () => {
       username: string;
       temporaryPassword: string;
     }>;
-    expect(c!.username).toBe(c!.employeeNo); // the default login name is the 16-digit code
+    expect(c!.username).toMatch(/^\d{6}$/u); // the default login name is a short 6-digit number, not the code
+    expect(c!.username).not.toBe(c!.employeeNo);
+    expect(c!.temporaryPassword).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}$/u); // readable one-time password
+    const logins = (res.body.credentials as Array<{ username: string }>).map((x) => x.username);
+    expect(new Set(logins).size).toBe(logins.length); // unique in the organization
     const signedIn = await login(h, {
       orgCode: w.tenant.code,
       username: c!.username,

@@ -298,18 +298,18 @@ describe.skipIf(!hasDb)(
       expect((await get(foreign.hr, `/v1/employees/${e.id}/rank-history`)).status).toBe(404);
     });
 
-    it("the employee code is the default login name; the password is a one-time random one", async () => {
+    it("the default login name is a short 6-digit number; the password is a readable one-time random one", async () => {
       const w = await world();
       const e = await w.employee();
       const account = await post(w.hr, `/v1/employees/${e.id}/account`);
       expect(account.status).toBe(201);
-      expect(account.body.username).toBe(e.employeeNo);
-      expect(account.body.username).toMatch(/^\d{16}$/u);
-      expect(account.body.temporaryPassword).not.toContain(e.employeeNo);
-      // the new account can sign in with the code and the one-time password
+      expect(account.body.username).toMatch(/^\d{6}$/u);
+      expect(account.body.username).not.toBe(e.employeeNo);
+      expect(account.body.temporaryPassword).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}$/u);
+      // the new account can sign in with the short login name and the one-time password
       const login = await h.http().post("/v1/auth/login").send({
         orgCode: w.tenant.code,
-        username: e.employeeNo,
+        username: account.body.username,
         password: account.body.temporaryPassword,
       });
       expect([200, 201]).toContain(login.status);

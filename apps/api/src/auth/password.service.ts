@@ -43,6 +43,8 @@ const COMMON_PASSWORDS = new Set(
   ].map((p) => p.toLowerCase()),
 );
 
+/** Lowercase letters and digits that cannot be mixed up when read aloud or copied by hand (no i, l, o, 0, 1). */
+const READABLE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const TEMP_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 @Injectable()
@@ -86,6 +88,20 @@ export class PasswordService {
         },
       );
     }
+  }
+
+  /**
+   * One-time password for an employee login, made to be read from a printed slip and typed on a phone: ten lowercase letters
+   * and digits in two groups ("k7m2p-x4qd9"). About 49 bits; it is single-use, expires in 72 hours and the account locks after
+   * repeated failures. Staff accounts keep the longer {@link generateTemporary}.
+   */
+  generateReadable(): string {
+    const pick = (): string => {
+      let out = "";
+      for (let i = 0; i < 5; i += 1) out += READABLE_ALPHABET[randomInt(READABLE_ALPHABET.length)];
+      return out;
+    };
+    return `${pick()}-${pick()}`;
   }
 
   /** One-time password handed to a user by HR/admin; they must change it at first login. */
