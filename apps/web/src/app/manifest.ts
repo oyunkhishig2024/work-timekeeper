@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tsagchin",
-    short_name: "Timekeeper",
+    short_name: "Tsagchin",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
