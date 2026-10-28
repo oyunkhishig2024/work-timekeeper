@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 /** Lets the admin app be installed; iOS delivers Web Push only to an installed web app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Timekeeper Work",
+    name: "Tsagchin",
     short_name: "Timekeeper",
     start_url: "/dashboard",
     scope: "/",

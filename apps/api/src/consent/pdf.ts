@@ -28,7 +28,7 @@ export async function renderConsentForms(forms: ConsentFormData[]): Promise<Buff
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: 50, left: 56, right: 56, bottom: 20 },
-    info: { Title: "Consent forms", Producer: "Timekeeper Work" },
+    info: { Title: "Consent forms", Producer: "Tsagchin" },
     autoFirstPage: false,
   });
   const chunks: Buffer[] = [];

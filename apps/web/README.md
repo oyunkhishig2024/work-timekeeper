@@ -147,7 +147,7 @@ Tab «Ажлын цаг, дүрэм»: the working week (7 days, times; organiza
 Checked at 375 px with Playwright (no page scrolls sideways; wide tables scroll inside their own box) and by keyboard.
 
 - The menu wraps (`flex-wrap`); dialogs are at most the screen height (`max-h-[calc(100dvh-2rem)]`, scroll inside).
-- Every route has a `layout.tsx` with `metadata.title` (pages are client components and cannot export metadata themselves); the root layout adds « · Timekeeper Work». Nested routes write the full title.
+- Every route has a `layout.tsx` with `metadata.title` (pages are client components and cannot export metadata themselves); the root layout adds « · Tsagchin». Nested routes write the full title.
 - The first Tab stop is the «Үндсэн агуулга руу очих» skip link (`#main` in `AppShell`); one focus ring for everything (`globals.css`).
 - Errors use `<FormError>` (`components/form-error.tsx`): `role="alert"` and scrolls into view. A field-level error also marks the field `aria-invalid`, links it with `aria-describedby` and focuses it (see `employee-form.tsx` and `employeeFormIssue` in `lib/employees.ts`); do the same when you add a form.
 - Interactive elements are at least 44 px tall (`min-h-11`).

@@ -27,7 +27,7 @@ type Outcome<T> =
 export type PlatformLoginResult =
   { status: "OK"; tokens: PlatformTokens } | { status: "MFA_REQUIRED"; challengeToken: string };
 
-const TOTP_ISSUER = "Timekeeper Work (platform)";
+const TOTP_ISSUER = "Tsagchin (platform)";
 
 /**
  * Sign-in of the Super Admin (platform owner). Same rules as the staff sign-in (Argon2id, lockout, one-time codes) with two

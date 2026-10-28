@@ -60,7 +60,7 @@ export async function toPdf(table: Table, generatedBy: string, generatedAt: Date
     size: "A4",
     layout: "landscape",
     margins: { top: 40, left: 36, right: 36, bottom: 36 },
-    info: { Title: table.title, Producer: "Timekeeper Work", Author: generatedBy },
+    info: { Title: table.title, Producer: "Tsagchin", Author: generatedBy },
     bufferPages: true,
   });
   const chunks: Buffer[] = [];
