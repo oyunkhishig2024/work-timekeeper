@@ -9,6 +9,9 @@
     "ios": {
       "bundleIdentifier": "com.tsagchin.work",
       "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "UIBackgroundModes": ["location"]
       },
