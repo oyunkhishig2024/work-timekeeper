@@ -110,7 +110,7 @@ describe("service worker: push", () => {
     });
     for (const sw of [empty, broken]) {
       expect(sw.log.shown).toHaveLength(1);
-      expect(sw.log.shown[0]!.title).toBe("Timekeeper Work");
+      expect(sw.log.shown[0]!.title).toBe("Tsagchin");
       expect((sw.log.shown[0]!.options.data as { url: string }).url).toBe("/notifications");
     }
   });

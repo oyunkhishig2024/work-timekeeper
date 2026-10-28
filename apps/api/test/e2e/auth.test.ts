@@ -302,7 +302,7 @@ describe.skipIf(!hasDb)("authentication (PRD 15.2)", () => {
 
       const setup = await h.http().post("/v1/auth/totp/setup").set(bearer(first.accessToken));
       expect(setup.status).toBe(200);
-      expect(setup.body.otpauthUri).toMatch(/^otpauth:\/\/totp\/Timekeeper%20Work%3Ahr1\?/);
+      expect(setup.body.otpauthUri).toMatch(/^otpauth:\/\/totp\/Tsagchin%3Ahr1\?/);
       const secret = setup.body.secret as string;
 
       const wrong = await h

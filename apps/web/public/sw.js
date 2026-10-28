@@ -1,10 +1,10 @@
-/* Timekeeper Work - service worker for Web Push (Org Admin notifications).
+/* Tsagchin - service worker for Web Push (Org Admin notifications).
  *
  * It only shows push messages and handles clicks. It has no fetch handler and caches nothing, so it can never serve a stale
  * or another user's page. Messages carry no personal data (the server keeps them generic); details are read in the app.
  */
 
-const DEFAULT_TITLE = "Timekeeper Work";
+const DEFAULT_TITLE = "Tsagchin";
 const DEFAULT_BODY = "Шинэ мэдэгдэл байна.";
 
 /** Only same-origin app paths may be opened from a notification ("/device-alerts"), never other sites. */

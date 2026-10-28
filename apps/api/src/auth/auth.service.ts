@@ -28,7 +28,7 @@ import {
 export type LoginResult =
   { status: "OK"; tokens: AuthTokens } | { status: "MFA_REQUIRED"; challengeToken: string };
 
-const TOTP_ISSUER = "Timekeeper Work";
+const TOTP_ISSUER = "Tsagchin";
 const RECOVERY_CODE_COUNT = 8;
 
 type Outcome<T> =
