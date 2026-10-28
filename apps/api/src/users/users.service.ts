@@ -293,10 +293,14 @@ export class UsersService {
     targetId: string,
     meta: RequestMeta,
   ): Promise<{ id: string; temporaryPassword: string }> {
-    const temporaryPassword = this.passwords.generateTemporary();
-    const passwordHash = await this.passwords.hash(temporaryPassword);
     return this.db.withTenant(auth.tenantId, async (tx) => {
       const target = await this.loadManageable(tx, auth, targetId);
+      // An employee reads the one-time password from a slip and types it on a phone; staff keep the longer one.
+      const temporaryPassword =
+        target.role === "EMPLOYEE"
+          ? this.passwords.generateReadable()
+          : this.passwords.generateTemporary();
+      const passwordHash = await this.passwords.hash(temporaryPassword);
       await this.applyPasswordReset(tx, target.id, passwordHash, auth.role);
       await this.announceReset(tx, auth.tenantId);
       await this.audit.record(tx, {

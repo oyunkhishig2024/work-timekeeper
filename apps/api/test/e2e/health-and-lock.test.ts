@@ -105,5 +105,5 @@ describe.skipIf(!hasDb)("readiness check and the job lock", () => {
     } finally {
       attendance.tick = original;
     }
-  });
+  }, 30_000); // the last tick() recomputes every tenant in the shared test database; slow while other test files run
 });

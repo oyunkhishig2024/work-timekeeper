@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ApiRequestError, download } from "@/lib/api";
+import { fetchOrganization } from "@/lib/attendance";
+import { printSlips } from "@/lib/slips";
 import {
   credentialsSheet,
   fieldLabel,
@@ -89,6 +91,23 @@ export function ImportScreen() {
       return;
     }
     setFile(f);
+  }
+
+  /** One cut-out slip per new employee (8 per A4 page): login name and one-time password, to hand out in the room. */
+  async function printLoginSlips() {
+    const people = (report?.credentials ?? []).map((c) => ({
+      fullName: c.fullName,
+      username: c.username,
+      temporaryPassword: c.temporaryPassword,
+    }));
+    try {
+      const org = await fetchOrganization();
+      if (!printSlips({ name: org.name, code: org.code }, people)) {
+        setError("Хэвлэх цонх нээгдсэнгүй. Хөтчийн цонх хориглох тохиргоог зөвшөөрнө үү.");
+      }
+    } catch (e) {
+      setError(e instanceof ApiRequestError ? e.message : "Хэвлэж чадсангүй.");
+    }
   }
 
   async function template(format: "xlsx" | "csv") {
@@ -248,6 +267,15 @@ export function ImportScreen() {
                   onClick={() => save(credentialsSheet(report), "logins.csv")}
                 >
                   Нэвтрэх нууц үгийн хүснэгт татах
+                </button>
+              )}
+              {report.credentials && report.credentials.length > 0 && (
+                <button
+                  type="button"
+                  className={primaryButton}
+                  onClick={() => void printLoginSlips()}
+                >
+                  Нэвтрэх хуудас хэвлэх (хүн бүрт)
                 </button>
               )}
             </div>

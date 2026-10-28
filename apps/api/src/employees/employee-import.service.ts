@@ -478,7 +478,7 @@ export class EmployeeImportService {
           p.row.employeeNo = created.employeeNo;
           summary.created++;
           if (opts.createAccounts) {
-            const temporaryPassword = this.passwords.generateTemporary();
+            const temporaryPassword = this.passwords.generateReadable();
             const passwordHash = await this.passwords.hash(temporaryPassword);
             const account = await this.employees.createAccountIn(
               tx,

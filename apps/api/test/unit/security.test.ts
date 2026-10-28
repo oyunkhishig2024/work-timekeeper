@@ -44,6 +44,18 @@ describe("PasswordService", () => {
     ).not.toThrow();
   });
 
+  it("generates readable one-time passwords for employees: two groups of five, no look-alike characters", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 500; i += 1) {
+      const p = passwords.generateReadable();
+      expect(p).toMatch(
+        /^[abcdefghjkmnpqrstuvwxyz23456789]{5}-[abcdefghjkmnpqrstuvwxyz23456789]{5}$/u,
+      );
+      seen.add(p);
+    }
+    expect(seen.size).toBe(500);
+  });
+
   it("generates distinct 16-character temporary passwords", () => {
     const a = passwords.generateTemporary();
     expect(a).toHaveLength(16);

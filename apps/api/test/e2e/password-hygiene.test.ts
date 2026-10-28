@@ -69,7 +69,7 @@ describe.skipIf(!hasDb)("password hygiene", () => {
 
     const inside = await reset(hr.accessToken, w.inA.id);
     expect(inside.status).toBe(200);
-    expect(inside.body.temporaryPassword).toHaveLength(16);
+    expect(inside.body.temporaryPassword).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}$/u);
   });
 
   it("an HR user without a scope and the Org Admin may reset any employee", async () => {
