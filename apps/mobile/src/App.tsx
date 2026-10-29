@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, Text, View } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AuthResult, Plan } from "@/lib/api";
 import { ApiError, NetworkError, SessionEndedError } from "@/lib/errors";
 import { unlinkedReason, type UnlinkedReason } from "@/lib/unlinked";
@@ -35,6 +36,16 @@ const PLAN_REFRESH_MS = 30 * 60_000;
  * are shown the app keeps three things going: the geofences of the plan, the upload of the outbox and the heartbeat.
  */
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppShell />
+    </SafeAreaProvider>
+  );
+}
+
+function AppShell() {
+  // Android draws the app behind the phone's own navigation bar: the tab bar keeps clear of it (and of the iPhone home indicator)
+  const insets = useSafeAreaInsets();
   const [stage, setStage] = useState<Stage>("boot");
   const [tab, setTab] = useState<Tab>("today");
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -223,7 +234,7 @@ export default function App() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StatusBar style="dark" />
-      <View style={{ flex: 1 }}>{body}</View>
+      <View style={{ flex: 1, paddingBottom: stage === "main" ? 0 : insets.bottom }}>{body}</View>
       {stage === "main" && (
         <View
           style={{
@@ -231,6 +242,7 @@ export default function App() {
             borderTopWidth: 1,
             borderTopColor: colors.border,
             backgroundColor: "#fff",
+            paddingBottom: insets.bottom,
           }}
         >
           {(["today", "history", "device"] as const).map((t) => (
