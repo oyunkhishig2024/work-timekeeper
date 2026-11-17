@@ -211,7 +211,9 @@ function AppShell() {
       );
       break;
     case "register":
-      body = <RegisterScreen onRegistered={() => setStage("main")} />;
+      body = (
+        <RegisterScreen onRegistered={() => setStage("main")} onSignOut={() => void signOut()} />
+      );
       break;
     case "main":
       body =
