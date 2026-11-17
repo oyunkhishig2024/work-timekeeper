@@ -9,7 +9,13 @@ import { api } from "@/platform/runtime";
 import { Button, ErrorText, Muted, Screen, Title } from "./ui";
 
 /** Registers this phone with the QR code from HR (PRD 5, Architecture 7.6). The server checks the QR, the signed consent and the employee. */
-export function RegisterScreen({ onRegistered }: { onRegistered: () => void }) {
+export function RegisterScreen({
+  onRegistered,
+  onSignOut,
+}: {
+  onRegistered: () => void;
+  onSignOut: () => void;
+}) {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -74,6 +80,7 @@ export function RegisterScreen({ onRegistered }: { onRegistered: () => void }) {
       {error && <ErrorText>{error}</ErrorText>}
       <View style={{ flex: 1 }} />
       <Button label={mn.register.scan} onPress={() => void start()} busy={busy} />
+      <Button label={mn.login.signOut} kind="secondary" onPress={onSignOut} disabled={busy} />
     </Screen>
   );
 }
