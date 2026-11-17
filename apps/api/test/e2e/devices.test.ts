@@ -346,6 +346,33 @@ describe.skipIf(!hasDb)("devices and QR registration (PRD 5, 21)", () => {
       expect(res.status).toBe(409);
       expect(res.body.code).toBe("DEVICE_CONFLICT");
     });
+
+    it("a phone whose first person left (device disabled) can be registered for another person", async () => {
+      const w = await world();
+      const qr = (
+        await h.http().post("/v1/qr/onboarding").set(bearer(w.hrTokens.accessToken)).send({})
+      ).body;
+      const first = await register(
+        w.empTokens.accessToken,
+        device(qr.token, { attestationKeyId: "sold-phone" }),
+      );
+      expect(first.status).toBe(201);
+      const left = await h
+        .http()
+        .post(`/v1/employees/${w.employee.id}/disable`)
+        .set(bearer(w.hrTokens.accessToken))
+        .send({ reason: "Ажлаас гарсан" });
+      expect(left.status).toBe(200);
+
+      const buyer = await createEmployeeWithUser(h, w.tenant, "buyer");
+      await signConsent(w.tenant.id, buyer.employee.id);
+      const second = await register(
+        (await signIn(h, buyer.user)).accessToken,
+        device(qr.token, { attestationKeyId: "sold-phone" }),
+      );
+      expect(second.status).toBe(201);
+      expect(second.body.status).toBe("ACTIVE");
+    });
   });
 
   describe("replacement and loss (PRD 21)", () => {

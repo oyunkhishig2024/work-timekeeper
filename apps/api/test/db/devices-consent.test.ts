@@ -172,6 +172,37 @@ describe.skipIf(!hasDb)("devices, QR codes and consent (PRD 5, 15.4, 21)", () =>
       ).rejects.toThrow(/unique/i);
     });
 
+    it("a disabled or replaced device gives its install key up, an active one keeps it", async () => {
+      const f = await setup();
+      await addConsent(f, "SIGNED");
+      const first = await addDevice(f, { key: "recycled-key" });
+      const other = await client.query<{ id: string }>(
+        `INSERT INTO employee (tenant_id, employee_no, full_name, department_id, primary_location_id)
+         VALUES ($1, 'E-003', 'Third', $2, $3) RETURNING id`,
+        [f.tenantId, f.departmentId, f.locationId],
+      );
+      await client.query(
+        `INSERT INTO consent_record (tenant_id, employee_id, form_code, text_version, status, signed_on, received_at)
+         VALUES ($1, $2, 'F-3', 'v1', 'SIGNED', DATE '2026-10-01', now())`,
+        [f.tenantId, other.rows[0]!.id],
+      );
+      const second = { ...f, employeeId: other.rows[0]!.id };
+      // while the first device is active the key is taken
+      await expect(addDevice(second, { key: "recycled-key" })).rejects.toThrow(/unique/i);
+      // once it is disabled (a person left, a phone was lost) the same phone can belong to someone else
+      await client.query(
+        "UPDATE device SET status = 'DISABLED', disabled_at = now(), disabled_reason = 'LOST' WHERE id = $1",
+        [first.rows[0]!.id],
+      );
+      await addDevice(second, { key: "recycled-key" });
+      // the old row keeps its key as history, and two active devices still cannot share it
+      const rows = await client.query<{ status: string }>(
+        "SELECT status FROM device WHERE attestation_key_id = 'recycled-key' ORDER BY status",
+      );
+      expect(rows.rows.map((r) => r.status)).toEqual(["ACTIVE", "DISABLED"]);
+      await expect(addDevice(f, { key: "recycled-key" })).rejects.toThrow(/unique/i);
+    });
+
     it("cannot reference another tenant's employee", async () => {
       const a = await setup();
       const b = await setup();

@@ -24,7 +24,7 @@ The QR payload is `tkw://register?token=<tenantId>.<random>`; only a SHA-256 has
 In one transaction: check the QR (`QR_INVALID | QR_CANCELLED | QR_EXPIRED | QR_USED_UP | QR_NOT_FOR_YOU | QR_ALREADY_USED`),
 the employee is active, replace any current device (**only a replacement QR may**: a shared QR is refused for an employee with any device history — `DEVICE_ALREADY_REGISTERED` while a device is active, `REPLACEMENT_QR_REQUIRED` after a lost, disabled or replaced one), insert the new device,
 count the QR use, bind the current session to the device. A missing signed consent answers
-`409 CONSENT_REQUIRED` and **nothing changes** (old device and QR untouched). The same install key under two
+`409 CONSENT_REQUIRED` and **nothing changes** (old device and QR untouched). The install key is exclusive only among **active** devices (migration 0040): a disabled, lost or replaced device keeps it as history, so a phone whose first person left can be registered for someone else; two active devices claiming one key still answer `DEVICE_CONFLICT`. The same install key under two
 accounts answers `409 DEVICE_CONFLICT`.
 
 `GET /devices/me` — the employee's current device and consent state.
