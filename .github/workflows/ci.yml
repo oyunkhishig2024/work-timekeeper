@@ -44,7 +44,15 @@ jobs:
       - run: pnpm build
       # Shell scripts (backup, restore, update, monitor ...) are part of the product: they must stay clean and tested.
       - name: Install tools for the script tests
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age shellcheck postgresql-client
+        # The database service is PostgreSQL 16 and the production image too. The runner's default client is newer, and a newer
+        # pg_dump writes `SET transaction_timeout`, which 16 refuses, so the restore tests failed. Use the 16 client, first on PATH.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age shellcheck postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - name: shellcheck
         run: shellcheck --severity=warning infra/deploy/*.sh infra/backup/bin/*.sh scripts/*.sh
       - name: Script tests (backup, restore, usage report, update, off-server copy)
